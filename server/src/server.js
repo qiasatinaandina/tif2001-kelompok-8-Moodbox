@@ -1,3 +1,4 @@
+require('./instrument');
 require('dotenv').config();
 
 const required = ['DATABASE_URL', 'JWT_SECRET'];
