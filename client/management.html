@@ -148,30 +148,55 @@
           placeholder="Contoh: Couple Signature"
           required
         />
+
         <div class="form-row">
           <div>
-            <label class="field-label" for="packageCategory">Kategori <span>*</span></label>
+            <label class="field-label" for="packageCategory"> Kategori <span>*</span> </label>
             <select class="form-input" id="packageCategory" required>
-              <option value="">Pilih kategori</option>
-              <option>Individual</option>
-              <option>Couple</option>
-              <option>Family</option>
-              <option>Group</option>
+              <option value="">Memuat kategori...</option>
             </select>
           </div>
+
           <div>
-            <label class="field-label" for="packagePrice">Harga (Rp) <span>*</span></label>
+            <label class="field-label" for="packagePrice"> Harga (Rp) <span>*</span> </label>
             <input
               class="form-input"
               id="packagePrice"
               type="number"
-              min="1"
+              min="0"
               step="1000"
               placeholder="150000"
               required
             />
           </div>
         </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-label" for="packageDuration"> Durasi (menit) <span>*</span> </label>
+            <input
+              class="form-input"
+              id="packageDuration"
+              type="number"
+              min="1"
+              placeholder="20"
+              required
+            />
+          </div>
+
+          <div>
+            <label class="field-label" for="packageMaxPax"> Maksimal peserta <span>*</span> </label>
+            <input
+              class="form-input"
+              id="packageMaxPax"
+              type="number"
+              min="1"
+              placeholder="2"
+              required
+            />
+          </div>
+        </div>
+
         <label class="field-label" for="packageDescription">Deskripsi</label>
         <textarea
           class="form-input"

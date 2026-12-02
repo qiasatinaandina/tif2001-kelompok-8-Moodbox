@@ -25,15 +25,16 @@ function isTermsAccepted(accepted) {
   return accepted === true;
 }
 
-module.exports = {
-  isValidEmail,
-  isValidEmailOrPhone,
-  isValidName,
-  isValidPassword,
-  passwordsMatch,
-  isTermsAccepted,
-};
-
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    isValidEmail,
+    isValidEmailOrPhone,
+    isValidName,
+    isValidPassword,
+    passwordsMatch,
+    isTermsAccepted,
+  };
+}
 if (typeof window !== "undefined") {
   window.MoodboxValidation = {
     isValidEmail,

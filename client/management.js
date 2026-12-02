@@ -1,350 +1,463 @@
 (() => {
   "use strict";
 
-  // Dummy data untuk prototipe. Ganti sumber data ini saat API backend tersedia.
-  let packages = [
-    {
-      id: 1,
-      name: "Solo Classic",
-      category: "Individual",
-      price: 75000,
-      description: "Sesi foto personal dengan pilihan pose klasik.",
-      image: "",
-      status: "Aktif",
-    },
-    {
-      id: 2,
-      name: "Couple Signature",
-      category: "Couple",
-      price: 135000,
-      description: "Sesi foto berdua dengan beberapa pilihan frame.",
-      image: "",
-      status: "Aktif",
-    },
-    {
-      id: 3,
-      name: "Family Moments",
-      category: "Family",
-      price: 185000,
-      description: "Abadikan momen bersama keluarga.",
-      image: "",
-      status: "Aktif",
-    },
-    {
-      id: 4,
-      name: "Bestie Time",
-      category: "Group",
-      price: 160000,
-      description: "Paket seru untuk foto bersama teman.",
-      image: "",
-      status: "Aktif",
-    },
-    {
-      id: 5,
-      name: "Solo Premium",
-      category: "Individual",
-      price: 110000,
-      description: "Paket personal dengan tambahan cetak foto.",
-      image: "",
-      status: "Aktif",
-    },
-    {
-      id: 6,
-      name: "Couple Mini",
-      category: "Couple",
-      price: 95000,
-      description: "Sesi singkat untuk dua orang.",
-      image: "",
-      status: "Aktif",
-    },
-    {
-      id: 7,
-      name: "Family Celebration",
-      category: "Family",
-      price: 225000,
-      description: "Paket keluarga untuk momen spesial.",
-      image: "",
-      status: "Aktif",
-    },
-  ];
+  const API = "http://localhost:5000/api/v1";
 
   const $ = (id) => document.getElementById(id);
-  const tableBody = $("packageTableBody");
-  const dialog = $("packageDialog");
-  const form = $("packageForm");
+
+  const elements = {
+    table: $("packageTableBody"),
+    dialog: $("packageDialog"),
+    form: $("packageForm"),
+    search: $("searchInput"),
+    categoryFilter: $("categoryFilter"),
+    categoryInput: $("packageCategory"),
+    pageSize: $("pageSize"),
+    pagination: $("pagination"),
+    paginationInfo: $("paginationInfo"),
+    emptyState: $("emptyState"),
+    formError: $("formError"),
+    imageInput: $("packageImageInput"),
+    imagePreview: $("imagePreview"),
+    uploadArea: $("uploadArea"),
+    toast: $("toast"),
+  };
+
+  let packages = [];
+  let categories = [];
   let currentPage = 1;
-  let pageSize = 5;
-  let searchTerm = "";
-  let category = "all";
-  let selectedImage = "";
+  let totalPages = 1;
+  let totalRows = 0;
+  let selectedFile = null;
+  let editingPackage = null;
   let toastTimer;
+  let searchTimer;
+  let previewUrl = null;
 
-  const rupiah = (amount) =>
-    new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-
-  function filteredPackages() {
-    return packages.filter((item) => {
-      const searchable = `${item.name} ${item.description}`.toLowerCase();
-      return searchable.includes(searchTerm) && (category === "all" || item.category === category);
-    });
+  function getToken() {
+    return localStorage.getItem("moodboxToken") || sessionStorage.getItem("moodboxToken");
   }
 
-  function updateCategoryOptions() {
-    const select = $("categoryFilter");
-    const current = category;
-    const categories = [...new Set(packages.map((item) => item.category))].sort();
-    select.innerHTML =
-      '<option value="all">Semua kategori</option>' +
-      categories
-        .map((item) => `<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`)
-        .join("");
-    select.value = categories.includes(current) ? current : "all";
-    category = select.value;
-  }
+  async function apiFetch(path, options = {}) {
+    const token = getToken();
 
-  function escapeHTML(value) {
-    return String(value).replace(
-      /[&<>"']/g,
-      (char) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[char]
-    );
-  }
-
-  function render() {
-    const results = filteredPackages();
-    const totalPages = Math.max(1, Math.ceil(results.length / pageSize));
-    currentPage = Math.min(currentPage, totalPages);
-    const start = (currentPage - 1) * pageSize;
-    const visible = results.slice(start, start + pageSize);
-
-    $("totalPackages").textContent = packages.length;
-    $("totalCategories").textContent = new Set(packages.map((item) => item.category)).size;
-    $("visiblePackages").textContent = results.length;
-    $("emptyState").hidden = results.length !== 0;
-    tableBody.innerHTML = visible
-      .map(
-        (item) => `
-      <tr>
-        <td><div class="package-cell"><div class="package-thumb">${item.image ? `<img src="${item.image}" alt="">` : "▧"}</div>
-          <div><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(item.description || "Tidak ada deskripsi")}</small></div></div></td>
-        <td><span class="category-pill">${escapeHTML(item.category)}</span></td>
-        <td class="price">${rupiah(item.price)}</td>
-        <td><span class="status-pill">${escapeHTML(item.status)}</span></td>
-        <td class="actions"><button class="icon-btn" type="button" data-action="edit" data-id="${item.id}" aria-label="Edit ${escapeHTML(item.name)}" title="Edit">✎</button>
-          <button class="icon-btn delete" type="button" data-action="delete" data-id="${item.id}" aria-label="Hapus ${escapeHTML(item.name)}" title="Hapus">⌫</button></td>
-      </tr>`
-      )
-      .join("");
-
-    $("paginationInfo").textContent = results.length
-      ? `Menampilkan ${start + 1}–${Math.min(start + pageSize, results.length)} dari ${results.length} data`
-      : "Menampilkan 0 data";
-    const nav = $("pagination");
-    nav.innerHTML = "";
-    const prev = makePageButton("‹", currentPage - 1, currentPage === 1, false);
-    nav.append(prev);
-    for (let page = 1; page <= totalPages; page++) {
-      nav.append(makePageButton(String(page), page, false, page === currentPage));
+    if (!token) {
+      throw new Error("Token login tidak ditemukan. Silakan login kembali.");
     }
-    nav.append(makePageButton("›", currentPage + 1, currentPage === totalPages, false));
-  }
 
-  function makePageButton(label, page, disabled, active) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `page-btn${active ? " active" : ""}`;
-    button.textContent = label;
-    button.disabled = disabled;
-    button.setAttribute(
-      "aria-label",
-      label === "‹"
-        ? "Halaman sebelumnya"
-        : label === "›"
-          ? "Halaman berikutnya"
-          : `Halaman ${label}`
-    );
-    button.addEventListener("click", () => {
-      currentPage = page;
-      render();
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      ...options.headers,
+    };
+
+    const response = await fetch(`${API}${path}`, {
+      ...options,
+      headers,
     });
-    return button;
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        throw new Error(result.message || "Akses ditolak. Periksa akun admin.");
+      }
+
+      throw new Error(result.message || "Terjadi kesalahan pada server.");
+    }
+
+    return result;
   }
 
   function showToast(message) {
-    const toast = $("toast");
-    toast.textContent = message;
-    toast.classList.add("show");
+    elements.toast.textContent = message;
+    elements.toast.classList.add("show");
+
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    toastTimer = setTimeout(() => {
+      elements.toast.classList.remove("show");
+    }, 3000);
+  }
+
+  function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, (char) => {
+      const entities = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      };
+
+      return entities[char];
+    });
+  }
+
+  function formatRupiah(value) {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(Number(value) || 0);
+  }
+
+  async function loadCategories() {
+    const result = await apiFetch("/categories");
+
+    categories = result.data || [];
+
+    const options = categories
+      .map((category) => `<option value="${category.id}">${escapeHTML(category.name)}</option>`)
+      .join("");
+
+    elements.categoryFilter.innerHTML = '<option value="all">Semua kategori</option>' + options;
+
+    elements.categoryInput.innerHTML = '<option value="">Pilih kategori</option>' + options;
+
+    $("totalCategories").textContent = categories.length;
+  }
+
+  async function loadDashboard() {
+    const result = await apiFetch("/dashboard/metrics");
+    const data = result.data;
+
+    $("totalPackages").textContent = data.total_packages ?? 0;
+  }
+
+  async function loadPackages() {
+    elements.table.innerHTML =
+      '<tr><td colspan="5" style="text-align:center">Memuat data...</td></tr>';
+
+    const params = new URLSearchParams({
+      page: currentPage,
+      limit: elements.pageSize.value,
+    });
+
+    const search = elements.search.value.trim();
+    const category = elements.categoryFilter.value;
+
+    if (search) params.set("search", search);
+    if (category !== "all") params.set("category", category);
+
+    try {
+      const result = await apiFetch(`/packages?${params.toString()}`);
+
+      packages = result.data || [];
+
+      totalRows = result.meta?.totalRows ?? packages.length;
+      totalPages = result.meta?.totalPages ?? 1;
+      currentPage = result.meta?.currentPage ?? currentPage;
+
+      $("visiblePackages").textContent = totalRows;
+
+      renderPackages();
+      renderPagination();
+    } catch (error) {
+      elements.table.innerHTML = "";
+      elements.emptyState.hidden = false;
+      elements.paginationInfo.textContent = "Gagal memuat data";
+      showToast(error.message);
+    }
+  }
+
+  function renderPackages() {
+    elements.table.innerHTML = "";
+
+    elements.emptyState.hidden = packages.length > 0;
+
+    if (!packages.length) {
+      elements.paginationInfo.textContent = "Tidak ada data paket";
+      return;
+    }
+
+    packages.forEach((item) => {
+      const row = document.createElement("tr");
+
+      const image = item.image_url
+        ? `<img src="${escapeHTML(item.image_url)}" alt="Foto ${escapeHTML(item.name)}">`
+        : "▧";
+
+      row.innerHTML = `
+        <td>
+          <div class="package-cell">
+            <div class="package-thumb">${image}</div>
+            <div>
+              <strong>${escapeHTML(item.name)}</strong>
+              <small>${escapeHTML(item.description || "Paket Moodbox")}</small>
+            </div>
+          </div>
+        </td>
+        <td><span class="category-pill">${escapeHTML(item.category_name || "-")}</span></td>
+        <td class="price">${formatRupiah(item.price)}</td>
+        <td>
+          <span class="status-pill" style="${
+            item.is_active ? "" : "color:#c65c66;background:#fff0f0"
+          }">
+            ${item.is_active ? "Aktif" : "Nonaktif"}
+          </span>
+        </td>
+        <td class="actions">
+          <button class="icon-btn" type="button" data-action="edit" data-id="${item.id}" aria-label="Edit">✎</button>
+          <button class="icon-btn delete" type="button" data-action="delete" data-id="${item.id}" aria-label="Hapus">×</button>
+        </td>
+      `;
+
+      elements.table.appendChild(row);
+    });
+
+    const start = (currentPage - 1) * Number(elements.pageSize.value) + 1;
+    const end = start + packages.length - 1;
+
+    elements.paginationInfo.textContent = `Menampilkan ${start}-${end} dari ${totalRows} paket`;
+  }
+
+  function renderPagination() {
+    elements.pagination.innerHTML = "";
+
+    if (totalPages <= 1) return;
+
+    for (let page = 1; page <= totalPages; page++) {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = `page-btn ${page === currentPage ? "active" : ""}`;
+      button.textContent = page;
+      button.disabled = page === currentPage;
+      button.dataset.page = page;
+
+      elements.pagination.appendChild(button);
+    }
+  }
+
+  function resetPreview() {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
+
+    selectedFile = null;
+    elements.imageInput.value = "";
+    elements.imagePreview.src = "";
+    elements.imagePreview.hidden = true;
+
+    const uploadText = elements.uploadArea.querySelectorAll("span, strong, small");
+    uploadText.forEach((element) => {
+      element.hidden = false;
+    });
+  }
+
+  function showPreview(source) {
+    elements.imagePreview.src = source;
+    elements.imagePreview.hidden = false;
+
+    elements.uploadArea.querySelectorAll("span, strong, small").forEach((element) => {
+      element.hidden = true;
+    });
   }
 
   function openForm(item = null) {
-    form.reset();
-    $("formError").textContent = "";
-    $("packageId").value = item ? item.id : "";
+    editingPackage = item;
+    elements.form.reset();
+    elements.formError.textContent = "";
+    resetPreview();
+
     $("dialogTitle").textContent = item ? "Edit Paket" : "Tambah Paket";
-    $("savePackageBtn").textContent = item ? "Simpan Perubahan" : "Simpan Paket";
+    $("packageId").value = item?.id || "";
     $("packageName").value = item?.name || "";
-    $("packageCategory").value = item?.category || "";
-    $("packagePrice").value = item?.price || "";
+    $("packageCategory").value = item?.category_id || "";
+    $("packagePrice").value = item?.price ?? "";
     $("packageDescription").value = item?.description || "";
-    selectedImage = item?.image || "";
-    updateImagePreview();
-    dialog.showModal();
-    $("packageName").focus();
+    $("packageDuration").value = item?.duration_min ?? "";
+    $("packageMaxPax").value = item?.max_pax ?? "";
+
+    if (item?.image_url) {
+      showPreview(item.image_url);
+    }
+
+    elements.dialog.showModal();
   }
 
-  function updateImagePreview() {
-    const preview = $("imagePreview");
-    const area = $("uploadArea");
-    if (selectedImage) {
-      preview.src = selectedImage;
-      preview.hidden = false;
-      area.querySelector(".upload-symbol").hidden = true;
-      area.querySelector("strong").textContent = "Gambar dipilih";
-      area.querySelector("small").textContent = "Klik untuk mengganti gambar";
-    } else {
-      preview.removeAttribute("src");
-      preview.hidden = true;
-      area.querySelector(".upload-symbol").hidden = false;
-      area.querySelector("strong").textContent = "Pilih gambar untuk diunggah";
-      area.querySelector("small").textContent = "JPG, PNG, WEBP · Maksimal 2 MB";
-    }
+  function closeForm() {
+    elements.dialog.close();
+    resetPreview();
+    editingPackage = null;
   }
 
-  $("packageImageInput").addEventListener("change", (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowed.includes(file.type)) {
-      $("formError").textContent = "Format gambar harus JPG, PNG, atau WEBP.";
-      event.target.value = "";
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      $("formError").textContent = "Ukuran gambar maksimal 2 MB.";
-      event.target.value = "";
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      selectedImage = String(reader.result);
-      $("formError").textContent = "";
-      updateImagePreview();
-    };
-    reader.onerror = () => {
-      $("formError").textContent = "Gambar gagal dibaca. Coba pilih file lain.";
-    };
-    reader.readAsDataURL(file);
-  });
-
-  form.addEventListener("submit", (event) => {
+  async function savePackage(event) {
     event.preventDefault();
+    elements.formError.textContent = "";
+
     const name = $("packageName").value.trim();
-    const itemCategory = $("packageCategory").value;
-    const price = Number($("packagePrice").value);
-    const description = $("packageDescription").value.trim();
-    const id = $("packageId").value;
-    if (!name || !itemCategory || !Number.isFinite(price) || price <= 0) {
-      $("formError").textContent = "Lengkapi nama, kategori, dan harga dengan benar.";
+    const categoryId = $("packageCategory").value;
+    const price = $("packagePrice").value;
+    const duration = $("packageDuration").value;
+    const maxPax = $("packageMaxPax").value;
+
+    if (!name || !price || !duration || !maxPax || !categoryId) {
+      elements.formError.textContent = "Lengkapi semua kolom wajib.";
       return;
     }
-    const oldItem = id ? packages.find((item) => item.id === Number(id)) : null;
-    const record = {
-      id: id ? Number(id) : Math.max(0, ...packages.map((item) => item.id)) + 1,
-      name,
-      category: itemCategory,
-      price,
-      description,
-      image: selectedImage || oldItem?.image || "",
-      status: "Aktif",
-    };
-    if (id) {
-      packages = packages.map((item) => (item.id === Number(id) ? record : item));
-      showToast("Perubahan paket berhasil diterapkan (demo).");
-    } else {
-      packages.unshift(record);
-      showToast("Paket baru berhasil ditambahkan (demo).");
-    }
-    category = "all";
-    $("categoryFilter").value = "all";
-    currentPage = 1;
-    updateCategoryOptions();
-    dialog.close();
-    render();
-  });
 
-  tableBody.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-action]");
-    if (!button) return;
-    const id = Number(button.dataset.id);
-    const item = packages.find((entry) => entry.id === id);
+    const formData = new FormData();
+
+    formData.append("name", name);
+    formData.append("category_id", categoryId);
+    formData.append("price", price);
+    formData.append("duration_min", duration);
+    formData.append("max_pax", maxPax);
+    formData.append("description", $("packageDescription").value.trim());
+
+    formData.append("is_active", String(editingPackage ? editingPackage.is_active : true));
+
+    if (selectedFile) {
+      formData.append("image", selectedFile);
+    }
+
+    const saveButton = $("savePackageBtn");
+    saveButton.disabled = true;
+    saveButton.textContent = "Menyimpan...";
+
+    try {
+      const id = $("packageId").value;
+      const path = id ? `/packages/${id}` : "/packages";
+      const method = id ? "PUT" : "POST";
+
+      await apiFetch(path, {
+        method,
+        body: formData,
+      });
+
+      closeForm();
+      showToast(id ? "Paket berhasil diperbarui." : "Paket berhasil ditambahkan.");
+
+      await Promise.all([loadPackages(), loadDashboard()]);
+    } catch (error) {
+      elements.formError.textContent = error.message;
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Simpan Paket";
+    }
+  }
+
+  async function deletePackage(id) {
+    const item = packages.find((pkg) => String(pkg.id) === String(id));
+
     if (!item) return;
-    if (button.dataset.action === "edit") openForm(item);
-    if (
-      button.dataset.action === "delete" &&
-      window.confirm(`Hapus paket "${item.name}" dari data demo?`)
-    ) {
-      packages = packages.filter((entry) => entry.id !== id);
-      updateCategoryOptions();
-      render();
-      showToast("Paket dihapus dari data demo.");
+
+    if (!confirm(`Yakin ingin menghapus paket "${item.name}"?`)) return;
+
+    try {
+      await apiFetch(`/packages/${id}`, {
+        method: "DELETE",
+      });
+
+      if (packages.length === 1 && currentPage > 1) {
+        currentPage--;
+      }
+
+      showToast("Paket berhasil dihapus.");
+
+      await Promise.all([loadPackages(), loadDashboard()]);
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  elements.table.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+
+    const item = packages.find((pkg) => String(pkg.id) === button.dataset.id);
+
+    if (button.dataset.action === "edit" && item) {
+      openForm(item);
+    }
+
+    if (button.dataset.action === "delete") {
+      deletePackage(button.dataset.id);
     }
   });
 
-  // Debounce: render pencarian dilakukan 300 ms setelah pengguna berhenti mengetik.
-  let searchTimer;
-  $("searchInput").addEventListener("input", (event) => {
+  elements.pagination.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page]");
+    if (!button) return;
+
+    currentPage = Number(button.dataset.page);
+    loadPackages();
+  });
+
+  elements.search.addEventListener("input", () => {
     clearTimeout(searchTimer);
-    const value = event.target.value.trim().toLowerCase();
+
     searchTimer = setTimeout(() => {
-      searchTerm = value;
       currentPage = 1;
-      render();
+      loadPackages();
     }, 300);
   });
 
-  $("categoryFilter").addEventListener("change", (event) => {
-    category = event.target.value;
+  elements.categoryFilter.addEventListener("change", () => {
     currentPage = 1;
-    render();
-  });
-  $("pageSize").addEventListener("change", (event) => {
-    pageSize = Number(event.target.value);
-    currentPage = 1;
-    render();
-  });
-  $("addPackageBtn").addEventListener("click", () => openForm());
-  $("closeDialogBtn").addEventListener("click", () => dialog.close());
-  $("cancelDialogBtn").addEventListener("click", () => dialog.close());
-  $("resetFiltersBtn").addEventListener("click", () => {
-    $("searchInput").value = "";
-    searchTerm = "";
-    category = "all";
-    $("categoryFilter").value = "all";
-    currentPage = 1;
-    render();
-  });
-  $("searchInput").addEventListener("keydown", (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault();
-      $("searchInput").focus();
-    }
-  });
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    loadPackages();
   });
 
-  updateCategoryOptions();
-  render();
+  elements.pageSize.addEventListener("change", () => {
+    currentPage = 1;
+    loadPackages();
+  });
+
+  elements.imageInput.addEventListener("change", () => {
+    const file = elements.imageInput.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      elements.formError.textContent = "Format gambar harus JPG, PNG, atau WEBP.";
+      elements.imageInput.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      elements.formError.textContent = "Ukuran gambar maksimal 2 MB.";
+      elements.imageInput.value = "";
+      return;
+    }
+
+    elements.formError.textContent = "";
+    resetPreview();
+
+    selectedFile = file;
+    previewUrl = URL.createObjectURL(file);
+    showPreview(previewUrl);
+  });
+
+  $("addPackageBtn").addEventListener("click", () => openForm());
+  $("closeDialogBtn").addEventListener("click", closeForm);
+  $("cancelDialogBtn").addEventListener("click", closeForm);
+  elements.form.addEventListener("submit", savePackage);
+
+  $("resetFiltersBtn").addEventListener("click", () => {
+    elements.search.value = "";
+    elements.categoryFilter.value = "all";
+    currentPage = 1;
+    loadPackages();
+  });
+
+  async function init() {
+    try {
+      if (!getToken()) {
+        throw new Error("Silakan login sebagai admin terlebih dahulu.");
+      }
+
+      await loadCategories();
+      await Promise.all([loadPackages(), loadDashboard()]);
+    } catch (error) {
+      showToast(error.message);
+      elements.table.innerHTML = `
+        <tr><td colspan="5" style="text-align:center">${escapeHTML(error.message)}</td></tr>
+      `;
+    }
+  }
+
+  init();
 })();
