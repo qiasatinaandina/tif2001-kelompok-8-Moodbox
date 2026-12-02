@@ -1,73 +1,21 @@
-const js = require("@eslint/js");
-const globals = require("globals");
-const prettier = require("eslint-config-prettier");
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import { defineConfig, globalIgnores } from 'eslint/config'
 
-module.exports = [
+export default defineConfig([
+  globalIgnores(['dist']),
   {
-    ignores: ["node_modules/**", "dist/**", "coverage/**"],
-  },
-
-  js.configs.recommended,
-
-  // Konfigurasi umum JavaScript frontend
-  {
-    files: ["**/*.js"],
+    files: ['**/*.{js,jsx}'],
+    extends: [
+      js.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
     languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: "script",
-      globals: {
-        ...globals.browser,
-      },
-    },
-    rules: {
-      "no-unused-vars": "error",
-      "no-undef": "error",
-      eqeqeq: "error",
-      "prefer-const": "error",
+      globals: globals.browser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
-
-  // File yang menggunakan Node.js / CommonJS
-  {
-    files: ["**/validators.js"],
-    languageOptions: {
-      sourceType: "commonjs",
-      globals: {
-        ...globals.node,
-      },
-    },
-  },
-
-  // File pengujian Jest
-  {
-    files: ["**/*.test.js"],
-    languageOptions: {
-      sourceType: "commonjs",
-      globals: {
-        ...globals.node,
-        ...globals.jest,
-        describe: "readonly",
-        test: "readonly",
-        it: "readonly",
-        expect: "readonly",
-        beforeEach: "readonly",
-        afterEach: "readonly",
-        beforeAll: "readonly",
-        afterAll: "readonly",
-      },
-    },
-  },
-
-  // Konfigurasi file ESLint
-  {
-    files: ["eslint.config.js"],
-    languageOptions: {
-      sourceType: "commonjs",
-      globals: {
-        ...globals.node,
-      },
-    },
-  },
-
-  prettier,
-];
+])
