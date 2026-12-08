@@ -1,11 +1,12 @@
+const express = require('express');
+const cors = require('cors');
 const Sentry = require('@sentry/node');
+const pool = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
+const packageRoutes = require('./routes/package.routes');
 const roomRoutes = require('./routes/room.routes');
 const bookingRoutes = require('./routes/booking.routes');
 const adminRoutes = require('./routes/admin.routes');
-const express = require('express');
-const cors = require('cors');
-const authRoutes = require('./routes/authRoutes');
-const packageRoutes = require('./routes/package.routes');
 const { errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
@@ -24,8 +25,24 @@ app.get('/api/v1/health', (req, res) => {
   return res.status(200).json({ status: 'ok' });
 });
 
-app.use('/api/v1/auth', authRoutes);
-app.use('/api/v1/packages', packageRoutes);
+app.get('/api/v1/health/db', async (req, res) => {
+  // RENDER_GIT_COMMIT diisi otomatis oleh Render, dipakai untuk memverifikasi deploy
+  const version = (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7);
+  const startedAt = Date.now();
+  try {
+    await pool.query('SELECT 1');
+    return res.status(200).json({
+      status: 'ok',
+      db: 'ok',
+      latency_ms: Date.now() - startedAt,
+      version,
+    });
+  } catch (err) {
+    Sentry.captureException(err);
+    return res.status(503).json({ status: 'error', db: 'down', version });
+  }
+});
+
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/packages', packageRoutes);
 app.use('/api/v1/rooms', roomRoutes);
@@ -37,5 +54,3 @@ Sentry.setupExpressErrorHandler(app);
 app.use(errorHandler);
 
 module.exports = app;
-// Error handler harus paling akhir, setelah semua route
-app.use(errorHandler);
