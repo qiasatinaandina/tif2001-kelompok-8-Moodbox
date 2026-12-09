@@ -100,5 +100,27 @@ async function getStats(req, res, next) {
 function sentryTest() {
   throw new Error('Sentry test error dari backend Moodbox');
 }
+// GET /api/v1/admin/db-status  -> bukti pool stabil (khusus admin)
+async function dbStatus(req, res, next) {
+  try {
+    const { rows } = await pool.query(
+      'SELECT count(*)::int AS connections FROM pg_stat_activity WHERE datname = current_database()'
+    );
+    res.json({
+      success: true,
+      data: {
+        pool: {
+          total: pool.totalCount,
+          idle: pool.idleCount,
+          waiting: pool.waitingCount,
+          max: pool.options.max,
+        },
+        database_connections: rows[0].connections,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
 
-module.exports = { getStats, sentryTest };
+module.exports = { getStats, sentryTest, dbStatus };
