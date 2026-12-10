@@ -137,6 +137,14 @@ dist
 !.yarn/sdks
 !.yarn/versions
 
+# Build output
+build/
+
+# Android / Gradle
+.gradle/
+
+# Java keystore files
+*.jks
 # Vite files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
