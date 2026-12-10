@@ -10,7 +10,7 @@ function errorHandler(err, req, res, next) {
     message = err.code === 'LIMIT_FILE_SIZE' ? 'Ukuran file melebihi batas 2 MB' : err.message;
   } else if (err.code === '23503') {
     status = 400;
-    message = 'category_id tidak ditemukan';
+    message = 'Data referensi tidak ditemukan (cek id yang dikirim)';
   } else if (err.code === '23505') {
     status = 409;
     message = 'Data duplikat';
