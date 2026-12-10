@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:5000/api/v1";
+﻿const API_BASE_URL = window.MOODBOX_API_BASE_URL;
 
 const packageList = document.getElementById("package-list");
 const themeCards = document.querySelectorAll(".theme-card");
@@ -102,7 +102,7 @@ function createPackageCard(item) {
   button.className = "choose-button";
   button.type = "button";
   button.textContent =
-    selectedPackage && selectedPackage.id === item.id ? "Dipilih ✓" : "Pilih Paket";
+    selectedPackage && selectedPackage.id === item.id ? "Dipilih \u2713" : "Pilih Paket";
 
   button.addEventListener("click", () => {
     selectedPackage = item;
@@ -147,6 +147,8 @@ async function loadPackages() {
   packageList.textContent = "Memuat paket...";
 
   try {
+    if (!window.MOODBOX_API_CONFIG_READY)
+      throw new Error("URL API produksi belum dikonfigurasi. Hubungi tim backend.");
     const response = await fetch(`${API_BASE_URL}/packages`);
 
     if (!response.ok) {

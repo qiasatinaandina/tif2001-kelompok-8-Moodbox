@@ -1,6 +1,6 @@
 ﻿(() => {
   "use strict";
-  const API_BASE_URL = "http://localhost:5000/api/v1";
+  const API_BASE_URL = window.MOODBOX_API_BASE_URL;
   const TOKEN_KEY = "moodboxToken";
   const $ = (id) => document.getElementById(id);
   const tableBody = $("packageTableBody");
@@ -42,6 +42,8 @@
     }, 2400);
   }
   async function apiRequest(path, options = {}) {
+    if (!window.MOODBOX_API_CONFIG_READY)
+      throw new Error("URL API produksi belum dikonfigurasi. Hubungi tim backend.");
     const headers = new Headers(options.headers || {});
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
