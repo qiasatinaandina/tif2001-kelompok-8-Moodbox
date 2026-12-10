@@ -3,7 +3,7 @@
    Frontend Login & Register - API Integration
    ========================================= */
 
-const API_BASE_URL = "http://localhost:5000/api/v1";
+const API_BASE_URL = window.MOODBOX_API_BASE_URL;
 
 document.addEventListener("DOMContentLoaded", () => {
   // Tampilkan/sembunyikan kata sandi
@@ -86,6 +86,8 @@ function setupLoginForm(form) {
     setLoading(submitButton, true, "Memproses login...");
 
     try {
+      if (!window.MOODBOX_API_CONFIG_READY)
+        throw new Error("URL API produksi belum dikonfigurasi. Hubungi tim backend.");
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: {
@@ -182,6 +184,8 @@ function setupRegisterForm(form) {
     setLoading(submitButton, true, "Membuat akun...");
 
     try {
+      if (!window.MOODBOX_API_CONFIG_READY)
+        throw new Error("URL API produksi belum dikonfigurasi. Hubungi tim backend.");
       const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: "POST",
         headers: {
