@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -16,7 +16,7 @@
           <span>moodbox<small>STUDIO MANAGEMENT</small></span>
         </a>
         <div class="side-label">MENU UTAMA</div>
-        <a class="nav-link active" href="management.html"><span>▦</span> Manajemen Paket</a>
+        <a class="nav-link active" href="management.html"><span>●</span> Manajemen Paket</a>
         <a class="nav-link" href="index.html"><span>⌂</span> Halaman Utama</a>
         <div class="sidebar-note">
           <span class="note-dot"></span>
@@ -39,14 +39,14 @@
 
         <section class="stats-grid" aria-label="Ringkasan data">
           <article class="stat-card">
-            <span class="stat-icon lavender">▣</span>
+            <span class="stat-icon lavender">1</span>
             <div>
               <p>Total Paket</p>
               <strong id="totalPackages">0</strong><small>Seluruh paket tersedia</small>
             </div>
           </article>
           <article class="stat-card">
-            <span class="stat-icon peach">◈</span>
+            <span class="stat-icon peach">◷</span>
             <div>
               <p>Kategori</p>
               <strong id="totalCategories">0</strong><small>Kategori paket</small>
@@ -68,7 +68,7 @@
               <p>Kelola daftar paket foto Moodbox.</p>
             </div>
             <button class="primary-btn" id="addPackageBtn" type="button">
-              <span>＋</span> Tambah Paket
+              <span>∩╝ï</span> Tambah Paket
             </button>
           </div>
 
@@ -81,7 +81,7 @@
                 placeholder="Cari nama atau deskripsi paket..."
                 autocomplete="off"
               />
-              <kbd>⌘ K</kbd>
+              <kbd>Ctrl K</kbd>
             </label>
             <label class="filter-control"
               ><span>Kategori</span>
@@ -148,55 +148,55 @@
           placeholder="Contoh: Couple Signature"
           required
         />
-
         <div class="form-row">
           <div>
-            <label class="field-label" for="packageCategory"> Kategori <span>*</span> </label>
+            <label class="field-label" for="packageCategory">Kategori <span>*</span></label>
             <select class="form-input" id="packageCategory" required>
-              <option value="">Memuat kategori...</option>
+              <option value="">Pilih kategori</option>
+              <option value="1">Solo / Personal</option>
+              <option value="2">Duo / Bestie</option>
+              <option value="3">Group / Family</option>
             </select>
           </div>
-
           <div>
-            <label class="field-label" for="packagePrice"> Harga (Rp) <span>*</span> </label>
+            <label class="field-label" for="packagePrice">Harga (Rp) <span>*</span></label>
             <input
               class="form-input"
               id="packagePrice"
               type="number"
-              min="0"
+              min="1"
               step="1000"
               placeholder="150000"
               required
             />
           </div>
         </div>
-
         <div class="form-row">
           <div>
-            <label class="field-label" for="packageDuration"> Durasi (menit) <span>*</span> </label>
+            <label class="field-label" for="packageDuration">Durasi (menit) <span>*</span></label>
             <input
               class="form-input"
               id="packageDuration"
               type="number"
               min="1"
+              step="1"
               placeholder="20"
               required
             />
           </div>
-
           <div>
-            <label class="field-label" for="packageMaxPax"> Maksimal peserta <span>*</span> </label>
+            <label class="field-label" for="packageMaxPax">Maksimal orang <span>*</span></label>
             <input
               class="form-input"
               id="packageMaxPax"
               type="number"
               min="1"
+              step="1"
               placeholder="2"
               required
             />
           </div>
         </div>
-
         <label class="field-label" for="packageDescription">Deskripsi</label>
         <textarea
           class="form-input"

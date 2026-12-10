@@ -1,312 +1,313 @@
-(() => {
+﻿(() => {
   "use strict";
-
-  const API = "http://localhost:5000/api/v1";
-
+  const API_BASE_URL = "http://localhost:5000/api/v1";
+  const TOKEN_KEY = "moodboxToken";
   const $ = (id) => document.getElementById(id);
-
-  const elements = {
-    table: $("packageTableBody"),
-    dialog: $("packageDialog"),
-    form: $("packageForm"),
-    search: $("searchInput"),
-    categoryFilter: $("categoryFilter"),
-    categoryInput: $("packageCategory"),
-    pageSize: $("pageSize"),
-    pagination: $("pagination"),
-    paginationInfo: $("paginationInfo"),
-    emptyState: $("emptyState"),
-    formError: $("formError"),
-    imageInput: $("packageImageInput"),
-    imagePreview: $("imagePreview"),
-    uploadArea: $("uploadArea"),
-    toast: $("toast"),
-  };
-
+  const tableBody = $("packageTableBody");
+  const dialog = $("packageDialog");
+  const form = $("packageForm");
+  const token = localStorage.getItem(TOKEN_KEY);
   let packages = [];
-  let categories = [];
   let currentPage = 1;
-  let totalPages = 1;
-  let totalRows = 0;
+  let pageSize = 5;
+  let searchTerm = "";
+  let category = "all";
   let selectedFile = null;
-  let editingPackage = null;
   let toastTimer;
   let searchTimer;
-  let previewUrl = null;
-
-  function getToken() {
-    return localStorage.getItem("moodboxToken") || sessionStorage.getItem("moodboxToken");
-  }
-
-  async function apiFetch(path, options = {}) {
-    const token = getToken();
-
-    if (!token) {
-      throw new Error("Token login tidak ditemukan. Silakan login kembali.");
-    }
-
-    const headers = {
-      Authorization: `Bearer ${token}`,
-      ...options.headers,
-    };
-
-    const response = await fetch(`${API}${path}`, {
-      ...options,
-      headers,
-    });
-
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
-        throw new Error(result.message || "Akses ditolak. Periksa akun admin.");
-      }
-
-      throw new Error(result.message || "Terjadi kesalahan pada server.");
-    }
-
-    return result;
-  }
-
-  function showToast(message) {
-    elements.toast.textContent = message;
-    elements.toast.classList.add("show");
-
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      elements.toast.classList.remove("show");
-    }, 3000);
-  }
-
-  function escapeHTML(value = "") {
-    return String(value).replace(/[&<>"']/g, (char) => {
-      const entities = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;",
-      };
-
-      return entities[char];
-    });
-  }
-
-  function formatRupiah(value) {
-    return new Intl.NumberFormat("id-ID", {
+  const categories = [
+    { id: 1, name: "Solo / Personal" },
+    { id: 2, name: "Duo / Bestie" },
+    { id: 3, name: "Group / Family" },
+  ];
+  const rupiah = (amount) =>
+    new Intl.NumberFormat("id-ID", {
       style: "currency",
       currency: "IDR",
       maximumFractionDigits: 0,
-    }).format(Number(value) || 0);
+    }).format(Number(amount) || 0);
+  function escapeHTML(value) {
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]
+    );
+  }
+  function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2400);
+  }
+  async function apiRequest(path, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401) {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem("moodboxUser");
+        window.location.href = "login.html";
+      }
+      throw new Error(
+        result.message ||
+          result.error ||
+          `Permintaan gagal
+(${response.status})`
+      );
+    }
+    return result;
+  }
+  function updateCategoryOptions() {
+    const filter = $("categoryFilter");
+    const formSelect = $("packageCategory");
+    const currentFilter = category;
+
+    filter.innerHTML =
+      '<option value="all">Semua kategori</option>' +
+      categories
+        .map((item) => `<option value="${item.id}">${escapeHTML(item.name)}</option>`)
+        .join("");
+
+    formSelect.innerHTML =
+      '<option value="">Pilih kategori</option>' +
+      categories
+        .map((item) => `<option value="${item.id}">${escapeHTML(item.name)}</option>`)
+        .join("");
+
+    filter.value = currentFilter;
   }
 
-  async function loadCategories() {
-    const result = await apiFetch("/categories");
-
-    categories = result.data || [];
-
-    const options = categories
-      .map((category) => `<option value="${category.id}">${escapeHTML(category.name)}</option>`)
-      .join("");
-
-    elements.categoryFilter.innerHTML = '<option value="all">Semua kategori</option>' + options;
-
-    elements.categoryInput.innerHTML = '<option value="">Pilih kategori</option>' + options;
-
+  function updateStats(totalRows = packages.length) {
+    $("totalPackages").textContent = totalRows;
     $("totalCategories").textContent = categories.length;
+    $("visiblePackages").textContent = totalRows;
   }
-
-  async function loadDashboard() {
-    const result = await apiFetch("/dashboard/metrics");
-    const data = result.data;
-
-    $("totalPackages").textContent = data.total_packages ?? 0;
+  function renderRows() {
+    if (!packages.length) {
+      tableBody.innerHTML = "";
+      $("emptyState").hidden = false;
+      return;
+    }
+    $("emptyState").hidden = true;
+    tableBody.innerHTML = packages
+      .map((item) => {
+        const image = item.image_url
+          ? `<img
+  src="${escapeHTML(item.image_url)}"
+  alt=""
+/>`
+          : "M";
+        const status = item.is_active ? "Aktif" : "Nonaktif";
+        return `
+<tr>
+  <td>
+    <div class="package-cell">
+      <div class="package-thumb">${image}</div>
+      <div>
+        <strong>${escapeHTML(item.name)}</strong>
+        <small>
+          ${escapeHTML(item.description || "Tidak ada deskripsi")}  |  ${Number(item.duration_min)}
+          menit  |  Maks. ${Number(item.max_pax)} orang
+        </small>
+      </div>
+    </div>
+  </td>
+  <td>
+    <span class="category-pill"> ${escapeHTML(item.category_name || "Tidak diketahui")} </span>
+  </td>
+  <td class="price">${rupiah(item.price)}</td>
+  <td>
+    <span class="status-pill">${status}</span>
+  </td>
+  <td class="actions">
+    <button
+      class="icon-btn"
+      type="button"
+      data-action="edit"
+      data-id="${item.id}"
+      aria-label="Edit ${escapeHTML(item.name)}"
+      title="Edit"
+    >
+      Edit
+    </button>
+    <button
+      class="icon-btn delete"
+      type="button"
+      data-action="delete"
+      data-id="${item.id}"
+      aria-label="Hapus ${escapeHTML(item.name)}"
+      title="Hapus"
+    >
+      Hapus
+    </button>
+  </td>
+</tr>
+`;
+      })
+      .join("");
   }
-
-  async function loadPackages() {
-    elements.table.innerHTML =
-      '<tr><td colspan="5" style="text-align:center">Memuat data...</td></tr>';
-
-    const params = new URLSearchParams({
-      page: currentPage,
-      limit: elements.pageSize.value,
+  function makePageButton(label, page, disabled, active) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `page-btn${active ? " active" : ""}`;
+    button.textContent = label;
+    button.disabled = disabled;
+    button.addEventListener("click", () => {
+      currentPage = page;
+      loadPackages();
     });
+    return button;
+  }
 
-    const search = elements.search.value.trim();
-    const category = elements.categoryFilter.value;
-
-    if (search) params.set("search", search);
-    if (category !== "all") params.set("category", category);
-
+  function renderPagination(meta) {
+    const nav = $("pagination");
+    const totalPages = Math.max(1, Number(meta.totalPages) || 1);
+    const totalRows = Number(meta.totalRows) || 0;
+    nav.innerHTML = "";
+    nav.append(makePageButton("<", currentPage - 1, currentPage <= 1, false));
+    for (let page = 1; page <= totalPages; page++) {
+      nav.append(makePageButton(String(page), page, false, page === currentPage));
+    }
+    nav.append(makePageButton(">", currentPage + 1, currentPage >= totalPages, false));
+    const start = totalRows ? (currentPage - 1) * pageSize + 1 : 0;
+    const end = Math.min(currentPage * pageSize, totalRows);
+    $("paginationInfo").textContent = `Menampilkan ${start}-${end} dari
+${totalRows} data`;
+  }
+  async function loadPackages() {
+    tableBody.innerHTML = `
+<tr>
+  <td colspan="5">Memuat data paket...</td>
+</tr>
+`;
+    $("emptyState").hidden = true;
+    const params = new URLSearchParams({ page: String(currentPage), limit: String(pageSize) });
+    if (searchTerm) {
+      params.set("search", searchTerm);
+    }
+    if (category !== "all") {
+      params.set("category", category);
+    }
     try {
-      const result = await apiFetch(`/packages?${params.toString()}`);
-
+      const result = await apiRequest(`/packages?${params.toString()}`);
       packages = result.data || [];
-
-      totalRows = result.meta?.totalRows ?? packages.length;
-      totalPages = result.meta?.totalPages ?? 1;
-      currentPage = result.meta?.currentPage ?? currentPage;
-
-      $("visiblePackages").textContent = totalRows;
-
-      renderPackages();
-      renderPagination();
+      renderRows();
+      renderPagination(result.meta || {});
+      updateStats(result.meta?.totalRows ?? packages.length);
     } catch (error) {
-      elements.table.innerHTML = "";
-      elements.emptyState.hidden = false;
-      elements.paginationInfo.textContent = "Gagal memuat data";
+      tableBody.innerHTML = `
+<tr>
+  <td colspan="5">Gagal memuat paket: ${escapeHTML(error.message)}</td>
+</tr>
+`;
+      $("emptyState").hidden = true;
       showToast(error.message);
     }
   }
+  function updateImagePreview() {
+    const preview = $("imagePreview");
+    const area = $("uploadArea");
+    if (selectedFile) {
+      preview.src = URL.createObjectURL(selectedFile);
+      preview.hidden = false;
+      area.querySelector(".upload-symbol").hidden = true;
+      area.querySelector("strong").textContent = "Gambar dipilih";
+      area.querySelector("small").textContent = "Klik untuk mengganti gambar";
+      return;
+    }
+    preview.removeAttribute("src");
+    preview.hidden = true;
+    area.querySelector(".upload-symbol").hidden = false;
+    area.querySelector("strong").textContent = "Pilih gambar untuk diunggah";
+    area.querySelector("small").textContent = "JPG, PNG, WEBP  |  Maksimal 2 MB";
+  }
+  function openForm(item = null) {
+    form.reset();
+    $("formError").textContent = "";
+    $("packageId").value = item ? item.id : "";
+    $("dialogTitle").textContent = item ? "Edit Paket" : "Tambah Paket";
+    $("savePackageBtn").textContent = item ? "Simpan Perubahan" : "Simpan Paket";
+    $("packageName").value = item?.name || "";
+    $("packageCategory").value = item ? String(item.category_id) : "";
+    $("packagePrice").value = item?.price ?? "";
+    $("packageDuration").value = item?.duration_min ?? "";
+    $("packageMaxPax").value = item?.max_pax ?? "";
+    $("packageDescription").value = item?.description || "";
+    selectedFile = null;
+    if (item?.image_url) {
+      $("imagePreview").src = item.image_url;
+      $("imagePreview").hidden = false;
+      $("uploadArea").querySelector(".upload-symbol").hidden = true;
+      $("uploadArea").querySelector("strong").textContent = "Gambar saat ini";
+      $("uploadArea").querySelector("small").textContent = "Klik untuk mengganti gambar";
+    } else {
+      updateImagePreview();
+    }
+    dialog.showModal();
+    $("packageName").focus();
+  }
+  $("packageImageInput").addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
 
-  function renderPackages() {
-    elements.table.innerHTML = "";
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
 
-    elements.emptyState.hidden = packages.length > 0;
-
-    if (!packages.length) {
-      elements.paginationInfo.textContent = "Tidak ada data paket";
+    if (!allowed.includes(file.type)) {
+      $("formError").textContent = "Format gambar harus JPG, PNG, atau WEBP.";
+      event.target.value = "";
       return;
     }
 
-    packages.forEach((item) => {
-      const row = document.createElement("tr");
-
-      const image = item.image_url
-        ? `<img src="${escapeHTML(item.image_url)}" alt="Foto ${escapeHTML(item.name)}">`
-        : "▧";
-
-      row.innerHTML = `
-        <td>
-          <div class="package-cell">
-            <div class="package-thumb">${image}</div>
-            <div>
-              <strong>${escapeHTML(item.name)}</strong>
-              <small>${escapeHTML(item.description || "Paket Moodbox")}</small>
-            </div>
-          </div>
-        </td>
-        <td><span class="category-pill">${escapeHTML(item.category_name || "-")}</span></td>
-        <td class="price">${formatRupiah(item.price)}</td>
-        <td>
-          <span class="status-pill" style="${
-            item.is_active ? "" : "color:#c65c66;background:#fff0f0"
-          }">
-            ${item.is_active ? "Aktif" : "Nonaktif"}
-          </span>
-        </td>
-        <td class="actions">
-          <button class="icon-btn" type="button" data-action="edit" data-id="${item.id}" aria-label="Edit">✎</button>
-          <button class="icon-btn delete" type="button" data-action="delete" data-id="${item.id}" aria-label="Hapus">×</button>
-        </td>
-      `;
-
-      elements.table.appendChild(row);
-    });
-
-    const start = (currentPage - 1) * Number(elements.pageSize.value) + 1;
-    const end = start + packages.length - 1;
-
-    elements.paginationInfo.textContent = `Menampilkan ${start}-${end} dari ${totalRows} paket`;
-  }
-
-  function renderPagination() {
-    elements.pagination.innerHTML = "";
-
-    if (totalPages <= 1) return;
-
-    for (let page = 1; page <= totalPages; page++) {
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className = `page-btn ${page === currentPage ? "active" : ""}`;
-      button.textContent = page;
-      button.disabled = page === currentPage;
-      button.dataset.page = page;
-
-      elements.pagination.appendChild(button);
-    }
-  }
-
-  function resetPreview() {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
+    if (file.size > 2 * 1024 * 1024) {
+      $("formError").textContent = "Ukuran gambar maksimal 2 MB.";
+      event.target.value = "";
+      return;
     }
 
-    selectedFile = null;
-    elements.imageInput.value = "";
-    elements.imagePreview.src = "";
-    elements.imagePreview.hidden = true;
+    selectedFile = file;
+    $("formError").textContent = "";
+    updateImagePreview();
+  });
 
-    const uploadText = elements.uploadArea.querySelectorAll("span, strong, small");
-    uploadText.forEach((element) => {
-      element.hidden = false;
-    });
-  }
-
-  function showPreview(source) {
-    elements.imagePreview.src = source;
-    elements.imagePreview.hidden = false;
-
-    elements.uploadArea.querySelectorAll("span, strong, small").forEach((element) => {
-      element.hidden = true;
-    });
-  }
-
-  function openForm(item = null) {
-    editingPackage = item;
-    elements.form.reset();
-    elements.formError.textContent = "";
-    resetPreview();
-
-    $("dialogTitle").textContent = item ? "Edit Paket" : "Tambah Paket";
-    $("packageId").value = item?.id || "";
-    $("packageName").value = item?.name || "";
-    $("packageCategory").value = item?.category_id || "";
-    $("packagePrice").value = item?.price ?? "";
-    $("packageDescription").value = item?.description || "";
-    $("packageDuration").value = item?.duration_min ?? "";
-    $("packageMaxPax").value = item?.max_pax ?? "";
-
-    if (item?.image_url) {
-      showPreview(item.image_url);
-    }
-
-    elements.dialog.showModal();
-  }
-
-  function closeForm() {
-    elements.dialog.close();
-    resetPreview();
-    editingPackage = null;
-  }
-
-  async function savePackage(event) {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    elements.formError.textContent = "";
 
+    const id = $("packageId").value;
     const name = $("packageName").value.trim();
     const categoryId = $("packageCategory").value;
-    const price = $("packagePrice").value;
-    const duration = $("packageDuration").value;
-    const maxPax = $("packageMaxPax").value;
+    const price = Number($("packagePrice").value);
+    const duration = Number($("packageDuration").value);
+    const maxPax = Number($("packageMaxPax").value);
+    const description = $("packageDescription").value.trim();
 
-    if (!name || !price || !duration || !maxPax || !categoryId) {
-      elements.formError.textContent = "Lengkapi semua kolom wajib.";
+    if (
+      !name ||
+      !categoryId ||
+      !Number.isInteger(price) ||
+      price < 0 ||
+      !Number.isInteger(duration) ||
+      duration < 1 ||
+      !Number.isInteger(maxPax) ||
+      maxPax < 1
+    ) {
+      $("formError").textContent = "Periksa nama, kategori, harga, durasi, dan kapasitas.";
       return;
     }
 
     const formData = new FormData();
-
     formData.append("name", name);
     formData.append("category_id", categoryId);
-    formData.append("price", price);
-    formData.append("duration_min", duration);
-    formData.append("max_pax", maxPax);
-    formData.append("description", $("packageDescription").value.trim());
-
-    formData.append("is_active", String(editingPackage ? editingPackage.is_active : true));
+    formData.append("price", String(price));
+    formData.append("duration_min", String(duration));
+    formData.append("max_pax", String(maxPax));
+    formData.append("description", description);
+    formData.append("is_active", "true");
 
     if (selectedFile) {
       formData.append("image", selectedFile);
@@ -314,150 +315,84 @@
 
     const saveButton = $("savePackageBtn");
     saveButton.disabled = true;
-    saveButton.textContent = "Menyimpan...";
-
     try {
-      const id = $("packageId").value;
       const path = id ? `/packages/${id}` : "/packages";
-      const method = id ? "PUT" : "POST";
-
-      await apiFetch(path, {
-        method,
-        body: formData,
-      });
-
-      closeForm();
+      await apiRequest(path, { method: id ? "PUT" : "POST", body: formData });
+      dialog.close();
+      currentPage = 1;
       showToast(id ? "Paket berhasil diperbarui." : "Paket berhasil ditambahkan.");
-
-      await Promise.all([loadPackages(), loadDashboard()]);
+      await loadPackages();
     } catch (error) {
-      elements.formError.textContent = error.message;
+      $("formError").textContent = error.message;
     } finally {
       saveButton.disabled = false;
-      saveButton.textContent = "Simpan Paket";
     }
-  }
-
-  async function deletePackage(id) {
-    const item = packages.find((pkg) => String(pkg.id) === String(id));
-
+  });
+  tableBody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const id = Number(button.dataset.id);
+    const item = packages.find((entry) => entry.id === id);
     if (!item) return;
-
-    if (!confirm(`Yakin ingin menghapus paket "${item.name}"?`)) return;
-
-    try {
-      await apiFetch(`/packages/${id}`, {
-        method: "DELETE",
-      });
-
-      if (packages.length === 1 && currentPage > 1) {
-        currentPage--;
-      }
-
-      showToast("Paket berhasil dihapus.");
-
-      await Promise.all([loadPackages(), loadDashboard()]);
-    } catch (error) {
-      showToast(error.message);
-    }
-  }
-
-  elements.table.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-action]");
-    if (!button) return;
-
-    const item = packages.find((pkg) => String(pkg.id) === button.dataset.id);
-
-    if (button.dataset.action === "edit" && item) {
+    if (button.dataset.action === "edit") {
       openForm(item);
+      return;
     }
-
-    if (button.dataset.action === "delete") {
-      deletePackage(button.dataset.id);
+    if (
+      button.dataset.action === "delete" &&
+      window.confirm(`Hapus paket "${item.name}" dari database?`)
+    ) {
+      try {
+        await apiRequest(`/packages/${id}`, { method: "DELETE" });
+        showToast("Paket berhasil dihapus.");
+        await loadPackages();
+      } catch (error) {
+        showToast(error.message);
+      }
     }
   });
-
-  elements.pagination.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-page]");
-    if (!button) return;
-
-    currentPage = Number(button.dataset.page);
-    loadPackages();
-  });
-
-  elements.search.addEventListener("input", () => {
+  $("searchInput").addEventListener("input", (event) => {
     clearTimeout(searchTimer);
-
     searchTimer = setTimeout(() => {
+      searchTerm = event.target.value.trim();
       currentPage = 1;
       loadPackages();
     }, 300);
   });
-
-  elements.categoryFilter.addEventListener("change", () => {
+  $("categoryFilter").addEventListener("change", (event) => {
+    category = event.target.value;
     currentPage = 1;
     loadPackages();
   });
-
-  elements.pageSize.addEventListener("change", () => {
+  $("pageSize").addEventListener("change", (event) => {
+    pageSize = Number(event.target.value);
     currentPage = 1;
     loadPackages();
   });
-
-  elements.imageInput.addEventListener("change", () => {
-    const file = elements.imageInput.files[0];
-
-    if (!file) return;
-
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-    if (!allowedTypes.includes(file.type)) {
-      elements.formError.textContent = "Format gambar harus JPG, PNG, atau WEBP.";
-      elements.imageInput.value = "";
-      return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-      elements.formError.textContent = "Ukuran gambar maksimal 2 MB.";
-      elements.imageInput.value = "";
-      return;
-    }
-
-    elements.formError.textContent = "";
-    resetPreview();
-
-    selectedFile = file;
-    previewUrl = URL.createObjectURL(file);
-    showPreview(previewUrl);
-  });
-
   $("addPackageBtn").addEventListener("click", () => openForm());
-  $("closeDialogBtn").addEventListener("click", closeForm);
-  $("cancelDialogBtn").addEventListener("click", closeForm);
-  elements.form.addEventListener("submit", savePackage);
-
+  $("closeDialogBtn").addEventListener("click", () => dialog.close());
+  $("cancelDialogBtn").addEventListener("click", () => dialog.close());
   $("resetFiltersBtn").addEventListener("click", () => {
-    elements.search.value = "";
-    elements.categoryFilter.value = "all";
+    $("searchInput").value = "";
+    category = "all";
+    searchTerm = "";
+    $("categoryFilter").value = "all";
     currentPage = 1;
     loadPackages();
   });
-
-  async function init() {
-    try {
-      if (!getToken()) {
-        throw new Error("Silakan login sebagai admin terlebih dahulu.");
-      }
-
-      await loadCategories();
-      await Promise.all([loadPackages(), loadDashboard()]);
-    } catch (error) {
-      showToast(error.message);
-      elements.table.innerHTML = `
-        <tr><td colspan="5" style="text-align:center">${escapeHTML(error.message)}</td></tr>
-      `;
+  $("searchInput").addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      $("searchInput").focus();
     }
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  updateCategoryOptions();
+  if (!token) {
+    window.location.href = "login.html";
+    return;
   }
-
-  init();
+  loadPackages();
 })();

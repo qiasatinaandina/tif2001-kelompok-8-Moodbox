@@ -9,14 +9,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // Tampilkan/sembunyikan kata sandi
   document.querySelectorAll("[data-toggle-password]").forEach((button) => {
     button.addEventListener("click", () => {
-      const inputId = button.dataset.togglePassword;
-      const passwordInput = document.getElementById(inputId);
+      const input = document.getElementById(button.dataset.togglePassword);
+      if (!input) return;
 
-      if (!passwordInput) return;
-
-      const isPassword = passwordInput.type === "password";
-
-      passwordInput.type = isPassword ? "text" : "password";
+      const isPassword = input.type === "password";
+      input.type = isPassword ? "text" : "password";
       button.textContent = isPassword ? "Sembunyikan" : "Lihat";
       button.setAttribute("aria-pressed", String(isPassword));
       button.setAttribute(
@@ -42,7 +39,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll('a[href="#"]').forEach((link) => {
     if (link.id === "forgotPassword" || link.closest(".terms-option")) return;
-
     link.addEventListener("click", (event) => event.preventDefault());
   });
 });
@@ -52,19 +48,18 @@ document.addEventListener("DOMContentLoaded", () => {
    ========================================= */
 
 function setupLoginForm(form) {
-  const emailInput = document.getElementById("loginEmail");
-  const passwordInput = document.getElementById("loginPassword");
-  const rememberMe = document.getElementById("rememberMe");
-  const submitButton = form.querySelector('[type="submit"]');
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearErrors(form);
 
+    const emailInput = document.getElementById("loginEmail");
+    const passwordInput = document.getElementById("loginPassword");
     const email = emailInput.value.trim();
     const password = passwordInput.value;
+
     let isValid = true;
 
+    // Backend saat ini menerima email, belum nomor WhatsApp.
     if (!email) {
       setError("loginEmail", "loginEmailError", "Email wajib diisi.");
       isValid = false;
@@ -87,51 +82,48 @@ function setupLoginForm(form) {
       return;
     }
 
-    setLoading(submitButton, true);
+    const submitButton = form.querySelector('button[type="submit"]');
+    setLoading(submitButton, true, "Memproses login...");
 
     try {
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({ email, password }),
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Login gagal. Periksa email dan kata sandi.");
+        throw new Error(result.message || "Login gagal. Periksa kembali akun kamu.");
       }
 
       if (!result.token || !result.user) {
         throw new Error("Respons login dari server tidak lengkap.");
       }
 
-      // Hapus sesi lama sebelum menyimpan sesi baru.
-      localStorage.removeItem("moodboxToken");
-      sessionStorage.removeItem("moodboxToken");
-      localStorage.removeItem("moodboxUser");
-      sessionStorage.removeItem("moodboxUser");
-
-      const storage = rememberMe?.checked ? localStorage : sessionStorage;
-
-      storage.setItem("moodboxToken", result.token);
-      storage.setItem("moodboxUser", JSON.stringify(result.user));
+      // Simpan sesi agar dapat digunakan halaman management.
+      localStorage.setItem("moodboxToken", result.token);
+      localStorage.setItem("moodboxUser", JSON.stringify(result.user));
 
       showNotice("loginNotice", "Login berhasil. Mengalihkan halaman...", "success");
 
-      window.setTimeout(() => {
-        window.location.href = result.user.role === "admin" ? "management.html" : "index.html";
-      }, 700);
+      const role = String(result.user.role || "").toLowerCase();
+
+      window.location.href = role === "admin" ? "management.html" : "index.html";
     } catch (error) {
       showNotice(
         "loginNotice",
-        error.message.includes("Failed to fetch")
-          ? "Tidak dapat terhubung ke server. Pastikan backend berjalan di port 5000."
+        error.message === "Failed to fetch"
+          ? "Tidak dapat terhubung ke server. Pastikan backend Moodbox berjalan."
           : error.message,
         "error"
       );
     } finally {
-      setLoading(submitButton, false);
+      setLoading(submitButton, false, "Masuk ke Akun Studio ←");
     }
   });
 }
@@ -141,59 +133,61 @@ function setupLoginForm(form) {
    ========================================= */
 
 function setupRegisterForm(form) {
-  const nameInput = document.getElementById("registerName");
-  const emailInput = document.getElementById("registerEmail");
-  const passwordInput = document.getElementById("registerPassword");
-  const confirmInput = document.getElementById("confirmPassword");
-  const termsCheckbox = document.getElementById("agreeTerms");
-  const submitButton = form.querySelector('[type="submit"]');
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearErrors(form);
 
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-    const confirmPassword = confirmInput.value;
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const terms = document.getElementById("agreeTerms");
+
     let isValid = true;
 
-    if (!name || !isValidName(name)) {
+    if (!name || name.length < 2) {
       setError("registerName", "registerNameError", "Nama minimal 2 karakter.");
       isValid = false;
     }
 
-    if (!email || !isValidEmail(email)) {
-      setError("registerEmail", "registerEmailError", "Masukkan alamat email yang valid.");
+    if (!email) {
+      setError("registerEmail", "registerEmailError", "Email wajib diisi.");
+      isValid = false;
+    } else if (!isValidEmail(email)) {
+      setError("registerEmail", "registerEmailError", "Format email tidak valid.");
       isValid = false;
     }
 
-    if (!password || !isValidPassword(password)) {
+    if (!password || password.length < 8) {
       setError("registerPassword", "registerPasswordError", "Kata sandi minimal 8 karakter.");
       isValid = false;
     }
 
-    if (!confirmPassword || !passwordsMatch(password, confirmPassword)) {
+    if (!confirmPassword || password !== confirmPassword) {
       setError("confirmPassword", "confirmPasswordError", "Konfirmasi kata sandi tidak sama.");
       isValid = false;
     }
 
-    if (!isTermsAccepted(termsCheckbox.checked)) {
+    if (!terms.checked) {
       setError("agreeTerms", "agreeTermsError", "Kamu harus menyetujui syarat dan ketentuan.");
       isValid = false;
     }
 
     if (!isValid) {
-      showNotice("registerNotice", "Masih ada data yang perlu diperbaiki.", "error");
+      showNotice("registerNotice", "Periksa kembali data yang kamu masukkan.", "error");
       return;
     }
 
-    setLoading(submitButton, true);
+    const submitButton = form.querySelector('button[type="submit"]');
+    setLoading(submitButton, true, "Membuat akun...");
 
     try {
       const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({ name, email, password }),
       });
 
@@ -213,39 +207,23 @@ function setupRegisterForm(form) {
     } catch (error) {
       showNotice(
         "registerNotice",
-        error.message.includes("Failed to fetch")
-          ? "Tidak dapat terhubung ke server. Pastikan backend berjalan."
+        error.message === "Failed to fetch"
+          ? "Tidak dapat terhubung ke server. Pastikan backend Moodbox berjalan."
           : error.message,
         "error"
       );
     } finally {
-      setLoading(submitButton, false);
+      setLoading(submitButton, false, "Buat Akun ←");
     }
   });
 }
 
 /* =========================================
-   HELPER
+   HELPER VALIDASI DAN TAMPILAN
    ========================================= */
 
 function isValidEmail(value) {
   return window.MoodboxValidation.isValidEmail(value);
-}
-
-function isValidName(value) {
-  return window.MoodboxValidation.isValidName(value);
-}
-
-function isValidPassword(value) {
-  return window.MoodboxValidation.isValidPassword(value);
-}
-
-function passwordsMatch(password, confirmation) {
-  return window.MoodboxValidation.passwordsMatch(password, confirmation);
-}
-
-function isTermsAccepted(accepted) {
-  return window.MoodboxValidation.isTermsAccepted(accepted);
 }
 
 function setError(inputId, errorId, message) {
@@ -266,7 +244,6 @@ function clearErrors(form) {
   });
 
   const notice = form.querySelector(".auth-notice");
-
   if (notice) {
     notice.textContent = "";
     notice.className = "auth-notice";
@@ -281,10 +258,16 @@ function showNotice(elementId, message, type) {
   element.className = `auth-notice ${type}`;
 }
 
-function setLoading(button, loading) {
+function setLoading(button, loading, label) {
   if (!button) return;
 
-  button.disabled = loading;
-  button.dataset.originalText ??= button.textContent;
-  button.textContent = loading ? "Memproses..." : button.dataset.originalText;
+  if (loading) {
+    button.dataset.originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = label;
+  } else {
+    button.disabled = false;
+    button.textContent = button.dataset.originalText || label;
+    delete button.dataset.originalText;
+  }
 }
