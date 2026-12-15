@@ -1,4 +1,4 @@
-﻿/* =========================================
+/* =========================================
    MOODBOX STUDIO
    Frontend Login & Register - API Integration
    ========================================= */
@@ -147,7 +147,7 @@ function setupRegisterForm(form) {
 
     let isValid = true;
 
-    if (!name || name.length < 2) {
+    if (!window.MoodboxValidation.isValidName(name)) {
       setError("registerName", "registerNameError", "Nama minimal 2 karakter.");
       isValid = false;
     }
@@ -160,17 +160,17 @@ function setupRegisterForm(form) {
       isValid = false;
     }
 
-    if (!password || password.length < 8) {
+    if (!window.MoodboxValidation.isValidPassword(password)) {
       setError("registerPassword", "registerPasswordError", "Kata sandi minimal 8 karakter.");
       isValid = false;
     }
 
-    if (!confirmPassword || password !== confirmPassword) {
+    if (!confirmPassword || !window.MoodboxValidation.passwordsMatch(password, confirmPassword)) {
       setError("confirmPassword", "confirmPasswordError", "Konfirmasi kata sandi tidak sama.");
       isValid = false;
     }
 
-    if (!terms.checked) {
+    if (!window.MoodboxValidation.isTermsAccepted(terms.checked)) {
       setError("agreeTerms", "agreeTermsError", "Kamu harus menyetujui syarat dan ketentuan.");
       isValid = false;
     }
