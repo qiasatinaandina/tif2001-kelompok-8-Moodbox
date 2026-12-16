@@ -48,3 +48,23 @@ app.get('/api/v1/health/db', async (req, res) => {
 
 // Authentication dan package
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/packages', packageRoutes);
+
+// Categories dan dashboard
+app.use('/api/v1/categories', categoryRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
+
+// Rooms, bookings, dan admin
+app.use('/api/v1/rooms', roomRoutes);
+app.use('/api/v1/bookings', bookingRoutes);
+app.use('/api/v1/admin', adminRoutes);
+
+// Sentry setelah semua route, sebelum error handler; input salah dari klien tidak dilaporkan
+Sentry.setupExpressErrorHandler(app, {
+  shouldHandleError: (error) => !isClientError(error),
+});
+
+// Error handler aplikasi harus paling akhir
+app.use(errorHandler);
+
+module.exports = app;
