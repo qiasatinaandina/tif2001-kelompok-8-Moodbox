@@ -1,28 +1,22 @@
 const express = require('express');
-const cors = require('cors');
 const Sentry = require('@sentry/node');
 const pool = require('./config/db');
+const { applySecurity } = require('./config/security');
 
 const authRoutes = require('./routes/authRoutes');
 const packageRoutes = require('./routes/package.routes');
 const categoryRoutes = require('./routes/category.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
-
 const roomRoutes = require('./routes/room.routes');
 const bookingRoutes = require('./routes/booking.routes');
 const adminRoutes = require('./routes/admin.routes');
 
-const { errorHandler } = require('./middlewares/errorHandler');
+const { errorHandler, isClientError } = require('./middlewares/errorHandler');
 
 const app = express();
 
-const allowedOrigins = (process.env.CORS_ORIGIN || '')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-app.use(cors(allowedOrigins.length > 0 ? { origin: allowedOrigins } : {}));
-app.disable('x-powered-by');
+// Helmet (security headers) dan CORS ketat dari CORS_ORIGIN
+applySecurity(app);
 app.use(express.json({ limit: '100kb' }));
 
 // Health check
@@ -32,6 +26,7 @@ app.get('/api/v1/health', (req, res) => {
 
 // Database health check
 app.get('/api/v1/health/db', async (req, res) => {
+  // RENDER_GIT_COMMIT diisi otomatis oleh Render, dipakai untuk memverifikasi deploy
   const version = (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7);
   const startedAt = Date.now();
 
@@ -47,11 +42,7 @@ app.get('/api/v1/health/db', async (req, res) => {
   } catch (err) {
     Sentry.captureException(err);
 
-    return res.status(503).json({
-      status: 'error',
-      db: 'down',
-      version,
-    });
+    return res.status(503).json({ status: 'error', db: 'down', version });
   }
 });
 
@@ -59,17 +50,19 @@ app.get('/api/v1/health/db', async (req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/packages', packageRoutes);
 
-// Meeting 12: categories dan dashboard
+// Categories dan dashboard
 app.use('/api/v1/categories', categoryRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 
-// Backend terbaru: rooms, bookings, dan admin
+// Rooms, bookings, dan admin
 app.use('/api/v1/rooms', roomRoutes);
 app.use('/api/v1/bookings', bookingRoutes);
 app.use('/api/v1/admin', adminRoutes);
 
-// Sentry error handler harus setelah seluruh route
-Sentry.setupExpressErrorHandler(app);
+// Sentry setelah semua route, sebelum error handler; input salah dari klien tidak dilaporkan
+Sentry.setupExpressErrorHandler(app, {
+  shouldHandleError: (error) => !isClientError(error),
+});
 
 // Error handler aplikasi harus paling akhir
 app.use(errorHandler);

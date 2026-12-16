@@ -45,7 +45,7 @@ async function createBooking(req, res, next) {
     const source = isAdmin && req.body.source === 'walkin' ? 'walkin' : 'online';
     const status = source === 'walkin' ? 'paid' : 'pending';
 
-    await expirePending();
+    await expirePending({ force: true });
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
