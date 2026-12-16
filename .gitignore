@@ -149,3 +149,8 @@ build/
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Build outputs and mobile project files
+build/
+.gradle/
+*.jks
