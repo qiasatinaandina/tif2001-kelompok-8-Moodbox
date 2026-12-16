@@ -38,3 +38,15 @@ INSERT INTO rooms (name, description, max_pax) VALUES
   ('Room A: Warm Amber', 'Pencahayaan hangat terracotta dan kayu natural', 4),
   ('Room B: Cloud White', 'Latar putih high-key modern, cocok untuk grup', 8)
 ON CONFLICT (name) DO NOTHING;
+
+-- Urutan tampil paket (ORDER BY created_at DESC)
+CREATE INDEX IF NOT EXISTS idx_packages_created_at ON packages (created_at DESC);
+
+-- Riwayat booking milik pengguna (GET /bookings/me)
+CREATE INDEX IF NOT EXISTS idx_bookings_user ON bookings (user_id, start_at DESC);
+
+-- Foreign key tidak otomatis diindeks di PostgreSQL
+CREATE INDEX IF NOT EXISTS idx_bookings_package ON bookings (package_id);
+
+-- Pelepasan booking pending
+CREATE INDEX IF NOT EXISTS idx_bookings_pending_created ON bookings (created_at) WHERE status = 'pending';
