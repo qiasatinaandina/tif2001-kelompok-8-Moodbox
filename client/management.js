@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   "use strict";
   const API_BASE_URL = window.MOODBOX_API_BASE_URL;
   const TOKEN_KEY = "moodboxToken";
@@ -15,11 +15,7 @@
   let selectedFile = null;
   let toastTimer;
   let searchTimer;
-  const categories = [
-    { id: 1, name: "Solo / Personal" },
-    { id: 2, name: "Duo / Bestie" },
-    { id: 3, name: "Group / Family" },
-  ];
+  let categories = [];
   const rupiah = (amount) =>
     new Intl.NumberFormat("id-ID", {
       style: "currency",
@@ -65,6 +61,27 @@
     }
     return result;
   }
+  async function loadCategories() {
+    try {
+      const result = await apiRequest("/categories");
+      categories = result.data || [];
+      updateCategoryOptions();
+      $("totalCategories").textContent = categories.length;
+    } catch (error) {
+      console.error("Gagal memuat kategori:", error);
+    }
+  }
+
+  async function loadDashboardMetrics() {
+    try {
+      const result = await apiRequest("/dashboard/metrics");
+      const metrics = result.data || {};
+      $("totalPackages").textContent = metrics.total_packages ?? 0;
+      $("totalCategories").textContent = metrics.total_categories ?? 0;
+    } catch (error) {
+      console.error("Gagal memuat statistik:", error);
+    }
+  }
   function updateCategoryOptions() {
     const filter = $("categoryFilter");
     const formSelect = $("packageCategory");
@@ -86,8 +103,6 @@
   }
 
   function updateStats(totalRows = packages.length) {
-    $("totalPackages").textContent = totalRows;
-    $("totalCategories").textContent = categories.length;
     $("visiblePackages").textContent = totalRows;
   }
   function renderRows() {
@@ -391,10 +406,15 @@ ${totalRows} data`;
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-  updateCategoryOptions();
   if (!token) {
     window.location.href = "login.html";
     return;
   }
-  loadPackages();
+
+  async function initializeManagement() {
+    await Promise.all([loadCategories(), loadDashboardMetrics()]);
+    await loadPackages();
+  }
+
+  initializeManagement();
 })();
