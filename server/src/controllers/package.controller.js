@@ -24,7 +24,11 @@ async function listPackages(req, res, next) {
       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
     const { rows } = await pool.query(dataSql, [...params, limit, offset]);
 
-    res.json({ success: true, data: rows, meta: buildMeta(totalRows, page, limit) });
+    res.json({
+      success: true,
+      data: rows,
+      meta: buildMeta(totalRows, page, limit),
+    });
   } catch (err) {
     next(err);
   }
@@ -78,7 +82,9 @@ async function createPackage(req, res, next) {
 async function updatePackage(req, res, next) {
   let uploaded = null;
   try {
-    const { errors, values } = validatePackageInput(req.body, { partial: true });
+    const { errors, values } = validatePackageInput(req.body, {
+      partial: true,
+    });
     if (errors.length) throw new AppError(400, errors.join('; '));
 
     const { rows: oldRows } = await pool.query('SELECT image_path FROM packages WHERE id = $1', [
@@ -134,8 +140,22 @@ async function deletePackage(req, res, next) {
     await removeImage(rows[0].image_path).catch(() => {});
     res.json({ success: true, message: 'Paket berhasil dihapus' });
   } catch (err) {
-    next(err);
+    if (err.code === '23503') {
+      return next(
+        new AppError(
+          409,
+          'Paket masih dipakai oleh booking. Nonaktifkan paket (is_active = false) sebagai gantinya.'
+        )
+      );
+    }
+    return next(err);
   }
 }
 
-module.exports = { listPackages, getPackage, createPackage, updatePackage, deletePackage };
+module.exports = {
+  listPackages,
+  getPackage,
+  createPackage,
+  updatePackage,
+  deletePackage,
+};

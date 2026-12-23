@@ -27,7 +27,9 @@ app.get('/api/v1/health', (req, res) => {
 // Database health check
 app.get('/api/v1/health/db', async (req, res) => {
   // RENDER_GIT_COMMIT diisi otomatis oleh Render, dipakai untuk memverifikasi deploy
-  const version = (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7);
+  const commitSha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.RENDER_GIT_COMMIT;
+
+  const version = commitSha ? commitSha.slice(0, 7) : 'local';
   const startedAt = Date.now();
 
   try {
