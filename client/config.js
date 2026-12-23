@@ -12,7 +12,7 @@
   const LOCAL_API_URL = "http://localhost:5000/api/v1";
 
   // Isi setelah URL backend produksi tersedia.
-  const PRODUCTION_API_URL = "";
+  const PRODUCTION_API_URL = "https://moodbox-server.vercel.app/api/v1";
 
   const API_BASE_URL = isLocal ? LOCAL_API_URL : PRODUCTION_API_URL;
 
