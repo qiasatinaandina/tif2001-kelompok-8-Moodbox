@@ -1,14 +1,31 @@
 ﻿<!doctype html>
 <html lang="id">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Sentry Release dan Environment -->
+    <script>
+      window.SENTRY_RELEASE = {
+        id: "moodbox-client@1.0.0",
+      };
+
+      window.sentryOnLoad = function () {
+        Sentry.init({
+          environment:
+            window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+              ? "development"
+              : "production",
+        });
+      };
+    </script>
+
     <!-- Sentry Error Monitoring -->
     <script
       src="https://js.sentry-cdn.com/2c9ed9350c8fa08f2da87817406e7499.min.js"
       crossorigin="anonymous"
     ></script>
 
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <title>Daftar Member | Moodbox Studio</title>
     <link rel="stylesheet" href="auth.css" />
