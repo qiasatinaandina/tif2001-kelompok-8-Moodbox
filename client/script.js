@@ -78,10 +78,7 @@ function getFilteredPackages() {
         return categoryName.includes("graduation");
 
       case "Prewedding":
-        return (
-          categoryName.includes("prewedding") ||
-          categoryName.includes("couple")
-        );
+        return categoryName.includes("prewedding") || categoryName.includes("couple");
 
       default:
         return true;
@@ -370,11 +367,14 @@ function renderCalendar() {
     button.className = "calendar-day";
     button.textContent = day;
     button.disabled = isDisabled;
-    button.setAttribute("aria-label", date.toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }));
+    button.setAttribute(
+      "aria-label",
+      date.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    );
 
     if (dateString === getLocalDateString(today)) {
       button.classList.add("today");
@@ -431,11 +431,7 @@ function showScheduleStage() {
   }
 
   const selectedDate = new Date(`${bookingDate.value}T00:00:00`);
-  calendarDate = new Date(
-    selectedDate.getFullYear(),
-    selectedDate.getMonth(),
-    1
-  );
+  calendarDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
 
   renderCalendar();
 
@@ -518,9 +514,7 @@ async function loadSlots() {
       })
     );
 
-    const firstAvailable = results.find(
-      (item) => !item.error && item.slots.length > 0
-    );
+    const firstAvailable = results.find((item) => !item.error && item.slots.length > 0);
 
     if (!firstAvailable) {
       slotStatus.textContent = "Jadwal belum dapat ditampilkan. Silakan coba lagi.";
@@ -574,14 +568,11 @@ async function loadSlots() {
           if (slot.status !== "available") {
             button.disabled = true;
             button.classList.add("unavailable");
-            button.title = slot.status === "booked"
-              ? "Sudah dipesan"
-              : "Waktu sudah lewat";
+            button.title = slot.status === "booked" ? "Sudah dipesan" : "Waktu sudah lewat";
           } else {
             availableCount++;
 
             button.addEventListener("click", () => {
-
               table.querySelectorAll(".slot-button.selected").forEach((item) => {
                 item.classList.remove("selected");
               });
@@ -590,10 +581,7 @@ async function loadSlots() {
               selectedRoom = room;
               selectedTime = slot.time;
 
-              slotStatus.textContent =
-                `${room.name}, ${date}, pukul ${slot.time} berhasil dipilih.`;
-
-
+              slotStatus.textContent = `${room.name}, ${date}, pukul ${slot.time} berhasil dipilih.`;
             });
           }
 
@@ -608,8 +596,7 @@ async function loadSlots() {
 
     table.appendChild(tbody);
     slotList.appendChild(table);
-    slotStatus.textContent =
-      `${availableCount} slot tersedia pada ${date}. Silakan pilih ruangan dan jam.`;
+    slotStatus.textContent = `${availableCount} slot tersedia pada ${date}. Silakan pilih ruangan dan jam.`;
   } catch (error) {
     console.error("Gagal memuat jadwal:", error);
     slotStatus.textContent = "Jadwal gagal dimuat. Silakan coba lagi.";
@@ -639,8 +626,7 @@ customerForm.addEventListener("submit", (event) => {
   }
 
   if (!bookingDate.value || !selectedRoom || !selectedTime) {
-    customerStatus.textContent =
-      "Pilihan jadwal belum lengkap. Silakan periksa kembali.";
+    customerStatus.textContent = "Pilihan jadwal belum lengkap. Silakan periksa kembali.";
     return;
   }
 
@@ -663,17 +649,10 @@ customerForm.addEventListener("submit", (event) => {
   showPaymentStage();
 });
 
-
 backToPackage.addEventListener("click", showPackageStage);
 document.getElementById("customer-back-to-package").addEventListener("click", showPackageStage);
 
-const addonInputs = [
-  "addon-frame",
-  "addon-retouch",
-  "addon-acrylic",
-  "addon-time",
-  "addon-pet",
-];
+const addonInputs = ["addon-frame", "addon-retouch", "addon-acrylic", "addon-time", "addon-pet"];
 
 addonInputs.forEach((id) => {
   document.getElementById(id).addEventListener("change", (event) => {
@@ -689,22 +668,6 @@ document.getElementById("addon-frame-quantity").addEventListener("input", (event
   event.target.value = quantity;
   updateSummary();
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // ==========================================
 // BOOKING STAGE 4 - PEMBAYARAN
@@ -792,32 +755,25 @@ function renderPaymentSummary() {
   const addons = getSelectedAddonDetails();
 
   document.getElementById("payment-package").textContent = selectedPackage.name;
-  document.getElementById("payment-category").textContent =
-    selectedPackage.category_name || "-";
+  document.getElementById("payment-category").textContent = selectedPackage.category_name || "-";
   document.getElementById("payment-theme").textContent = selectedTheme;
   document.getElementById("payment-template").textContent = selectedTemplate;
-  document.getElementById("payment-date").textContent =
-    formatBookingDate(customerData.bookingDate);
+  document.getElementById("payment-date").textContent = formatBookingDate(customerData.bookingDate);
   document.getElementById("payment-time").textContent = customerData.bookingTime;
   document.getElementById("payment-room").textContent = customerData.roomName;
   document.getElementById("payment-customer").textContent = customerData.name;
   document.getElementById("payment-whatsapp").textContent = customerData.whatsapp;
   document.getElementById("payment-email").textContent = customerData.email;
-  document.getElementById("payment-addons").textContent =
-    addons.length ? addons.join(", ") : "Tidak ada";
+  document.getElementById("payment-addons").textContent = addons.length
+    ? addons.join(", ")
+    : "Tidak ada";
 
-  document.getElementById("bill-package").textContent =
-    formatRupiah(amounts.packagePrice);
-  document.getElementById("bill-addon").textContent =
-    formatRupiah(amounts.addonTotal);
-  document.getElementById("bill-discount").textContent =
-    `-${formatRupiah(amounts.discount)}`;
-  document.getElementById("bill-fee").textContent =
-    formatRupiah(amounts.fee);
-  document.getElementById("bill-total").textContent =
-    formatRupiah(amounts.total);
-  document.getElementById("qr-total").textContent =
-    formatRupiah(amounts.total);
+  document.getElementById("bill-package").textContent = formatRupiah(amounts.packagePrice);
+  document.getElementById("bill-addon").textContent = formatRupiah(amounts.addonTotal);
+  document.getElementById("bill-discount").textContent = `-${formatRupiah(amounts.discount)}`;
+  document.getElementById("bill-fee").textContent = formatRupiah(amounts.fee);
+  document.getElementById("bill-total").textContent = formatRupiah(amounts.total);
+  document.getElementById("qr-total").textContent = formatRupiah(amounts.total);
 }
 
 function startPaymentCountdown() {
@@ -868,8 +824,7 @@ function showPaymentStage() {
   document.getElementById("payment-booking-code").textContent =
     `MBX-${Date.now().toString().slice(-8)}`;
 
-  document.getElementById("payment-status-label").textContent =
-    "Menunggu Pembayaran";
+  document.getElementById("payment-status-label").textContent = "Menunggu Pembayaran";
   document.getElementById("payment-check-status").textContent =
     "Status pembayaran: Menunggu pembayaran.";
 
@@ -910,8 +865,7 @@ document.querySelectorAll('input[name="payment-method"]').forEach((input) => {
 checkPaymentButton.addEventListener("click", () => {
   document.getElementById("payment-check-status").textContent =
     "Pembayaran belum dapat diverifikasi karena integrasi payment gateway belum tersedia.";
-  document.getElementById("payment-status-label").textContent =
-    "Menunggu Pembayaran";
+  document.getElementById("payment-status-label").textContent = "Menunggu Pembayaran";
 });
 
 editReservationButton.addEventListener("click", () => {

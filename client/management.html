@@ -69,7 +69,7 @@
       <main class="main-content">
         <header class="topbar">
           <div class="topbar-context">
-            <p class="eyebrow">MOODBOX STUDIO /  MANAGEMENT</p>
+            <p class="eyebrow">MOODBOX STUDIO / MANAGEMENT</p>
             <div class="topbar-meta">
               <span class="branch-label">⌖ Malang Studio</span>
               <span class="topbar-divider"></span>
@@ -80,11 +80,11 @@
             <button class="notification-button" type="button" aria-label="Notifikasi">♧</button>
             <div class="admin-chip">
               <span class="avatar">
-  <svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="8" r="4"></circle>
-    <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
-  </svg>
-</span>
+                <svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+                </svg>
+              </span>
               <span><strong>Admin Studio</strong><small>Administrator</small></span>
             </div>
           </div>
@@ -100,26 +100,40 @@
             <span class="demo-label">DATA OPERASIONAL: SIMULASI</span>
             <button class="secondary-btn" id="blockSlotBtn" type="button">⊘ Blokir Slot</button>
             <button class="secondary-btn" id="exportBtn" type="button">↓ Export</button>
-            <button class="primary-btn" id="walkInBtn" type="button">＋ Tambah Reservasi Walk-In</button>
+            <button class="primary-btn" id="walkInBtn" type="button">
+              ＋ Tambah Reservasi Walk-In
+            </button>
           </div>
         </section>
 
         <section class="stats-grid dashboard-kpis" aria-label="KPI studio">
           <article class="stat-card">
             <span class="stat-icon peach">Rp</span>
-            <div><p>Pendapatan Hari Ini</p><strong>Rp4.850.000</strong><small>Contoh data simulasi</small></div>
+            <div>
+              <p>Pendapatan Hari Ini</p>
+              <strong>Rp4.850.000</strong><small>Contoh data simulasi</small>
+            </div>
           </article>
           <article class="stat-card">
             <span class="stat-icon mint">◷</span>
-            <div><p>Okupansi Room Studio</p><strong>87,5%</strong><small>Contoh data simulasi</small></div>
+            <div>
+              <p>Okupansi Room Studio</p>
+              <strong>87,5%</strong><small>Contoh data simulasi</small>
+            </div>
           </article>
           <article class="stat-card">
             <span class="stat-icon lavender">▤</span>
-            <div><p>Pesanan Masuk Hari Ini</p><strong>21 booking</strong><small>Contoh data simulasi</small></div>
+            <div>
+              <p>Pesanan Masuk Hari Ini</p>
+              <strong>21 booking</strong><small>Contoh data simulasi</small>
+            </div>
           </article>
           <article class="stat-card">
             <span class="stat-icon sand">◉</span>
-            <div><p>Sesi Aktif Saat Ini</p><strong>2 room penuh</strong><small>Contoh data simulasi</small></div>
+            <div>
+              <p>Sesi Aktif Saat Ini</p>
+              <strong>2 room penuh</strong><small>Contoh data simulasi</small>
+            </div>
           </article>
         </section>
 
@@ -195,7 +209,10 @@
                   </article>
                 </div>
               </div>
-              <p class="simulation-note">Jadwal dan identitas pelanggan di atas merupakan data contoh untuk pratinjau antarmuka.</p>
+              <p class="simulation-note">
+                Jadwal dan identitas pelanggan di atas merupakan data contoh untuk pratinjau
+                antarmuka.
+              </p>
             </section>
 
             <section class="content-card catalog-card" id="catalog">
@@ -205,7 +222,9 @@
                   <h2>Katalog & Paket Studio</h2>
                   <p>Data paket terhubung dengan API Moodbox.</p>
                 </div>
-                <button class="primary-btn" id="addPackageBtn" type="button">＋ Tambah Paket</button>
+                <button class="primary-btn" id="addPackageBtn" type="button">
+                  ＋ Tambah Paket
+                </button>
               </div>
 
               <div class="catalog-stats">
@@ -217,13 +236,22 @@
               <div class="toolbar">
                 <label class="search-box">
                   <span aria-hidden="true">⌕</span>
-                  <input id="searchInput" type="search" placeholder="Cari nama atau deskripsi paket..." autocomplete="off" />
+                  <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Cari nama atau deskripsi paket..."
+                    autocomplete="off"
+                  />
                   <kbd>Ctrl K</kbd>
                 </label>
-                <label class="filter-control"><span>Kategori</span>
-                  <select id="categoryFilter"><option value="all">Semua kategori</option></select>
+                <label class="filter-control"
+                  ><span>Kategori</span>
+                  <select id="categoryFilter">
+                    <option value="all">Semua kategori</option>
+                  </select>
                 </label>
-                <label class="filter-control"><span>Baris</span>
+                <label class="filter-control"
+                  ><span>Baris</span>
                   <select id="pageSize">
                     <option value="5">5 / halaman</option>
                     <option value="8">8 / halaman</option>
@@ -234,7 +262,15 @@
 
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>PAKET</th><th>KATEGORI</th><th>HARGA</th><th>STATUS</th><th class="action-head">AKSI</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>PAKET</th>
+                      <th>KATEGORI</th>
+                      <th>HARGA</th>
+                      <th>STATUS</th>
+                      <th class="action-head">AKSI</th>
+                    </tr>
+                  </thead>
                   <tbody id="packageTableBody"></tbody>
                 </table>
                 <div class="empty-state" id="emptyState" hidden>
@@ -255,7 +291,9 @@
                   <h2>Manajemen Voucher</h2>
                   <p>Buat dan kelola kode promo untuk pelanggan Moodbox.</p>
                 </div>
-                <button class="primary-btn" id="addVoucherBtn" type="button">＋ Tambah Voucher</button>
+                <button class="primary-btn" id="addVoucherBtn" type="button">
+                  ＋ Tambah Voucher
+                </button>
               </div>
               <div class="voucher-stats">
                 <div><span>Total Voucher</span><strong id="totalVouchers">0</strong></div>
@@ -265,7 +303,11 @@
               <div class="voucher-toolbar">
                 <label class="search-box">
                   <span>⌕</span>
-                  <input id="voucherSearch" type="search" placeholder="Cari kode atau nama voucher..." />
+                  <input
+                    id="voucherSearch"
+                    type="search"
+                    placeholder="Cari kode atau nama voucher..."
+                  />
                 </label>
                 <label class="filter-control">
                   <span>Status</span>
@@ -299,100 +341,217 @@
           </div>
           <aside class="dashboard-rail">
             <section class="content-card rail-card" id="orders">
-              <div class="rail-heading"><div><p class="eyebrow">ORDER ACTIVITY</p><h2>Pesanan Masuk</h2></div><span class="count-badge">3</span></div>
+              <div class="rail-heading">
+                <div>
+                  <p class="eyebrow">ORDER ACTIVITY</p>
+                  <h2>Pesanan Masuk</h2>
+                </div>
+                <span class="count-badge">3</span>
+              </div>
               <article class="order-item">
-                <div class="order-top"><strong>MBX-2407</strong><span class="order-state pending">Menunggu</span></div>
-                <strong>Sarah Amelia</strong><p>Solo Signature · Rp95.000</p>
+                <div class="order-top">
+                  <strong>MBX-2407</strong><span class="order-state pending">Menunggu</span>
+                </div>
+                <strong>Sarah Amelia</strong>
+                <p>Solo Signature · Rp95.000</p>
                 <small>File hasil: Belum tersedia</small>
-                <div class="order-actions"><button type="button" class="mini-btn">Kirim G-Drive</button><button type="button" class="mini-btn">Notif Selesai</button></div>
+                <div class="order-actions">
+                  <button type="button" class="mini-btn">Kirim G-Drive</button
+                  ><button type="button" class="mini-btn">Notif Selesai</button>
+                </div>
                 <button type="button" class="ticket-btn">Buka Tiket Pesanan →</button>
               </article>
               <article class="order-item">
-                <div class="order-top"><strong>MBX-2408</strong><span class="order-state progress">Diproses</span></div>
-                <strong>Kevin & Alia</strong><p>Duo Bestie · Rp145.000</p>
+                <div class="order-top">
+                  <strong>MBX-2408</strong><span class="order-state progress">Diproses</span>
+                </div>
+                <strong>Kevin & Alia</strong>
+                <p>Duo Bestie · Rp145.000</p>
                 <small>File hasil: Dalam proses</small>
-                <div class="order-actions"><button type="button" class="mini-btn">Kirim G-Drive</button><button type="button" class="mini-btn">Notif Selesai</button></div>
+                <div class="order-actions">
+                  <button type="button" class="mini-btn">Kirim G-Drive</button
+                  ><button type="button" class="mini-btn">Notif Selesai</button>
+                </div>
                 <button type="button" class="ticket-btn">Buka Tiket Pesanan →</button>
               </article>
               <article class="order-item">
-                <div class="order-top"><strong>MBX-2409</strong><span class="order-state done">Selesai</span></div>
-                <strong>Olivia Chen</strong><p>Solo Signature · Rp120.000</p>
+                <div class="order-top">
+                  <strong>MBX-2409</strong><span class="order-state done">Selesai</span>
+                </div>
+                <strong>Olivia Chen</strong>
+                <p>Solo Signature · Rp120.000</p>
                 <small>File hasil: Tersedia (simulasi)</small>
-                <div class="order-actions"><button type="button" class="mini-btn">Kirim G-Drive</button><button type="button" class="mini-btn">Notif Selesai</button></div>
+                <div class="order-actions">
+                  <button type="button" class="mini-btn">Kirim G-Drive</button
+                  ><button type="button" class="mini-btn">Notif Selesai</button>
+                </div>
                 <button type="button" class="ticket-btn">Buka Tiket Pesanan →</button>
               </article>
               <p class="simulation-note">Aktivitas pesanan simulasi.</p>
             </section>
 
             <section class="content-card rail-card" id="broadcast">
-              <div class="rail-heading"><div><p class="eyebrow">CUSTOMER BROADCAST</p><h2>Notifikasi WhatsApp</h2></div><span class="rail-icon">◉</span></div>
+              <div class="rail-heading">
+                <div>
+                  <p class="eyebrow">CUSTOMER BROADCAST</p>
+                  <h2>Notifikasi WhatsApp</h2>
+                </div>
+                <span class="rail-icon">◉</span>
+              </div>
               <label class="rail-label" for="broadcastType">Jenis pengingat</label>
               <select class="rail-select" id="broadcastType">
                 <option>Pengingat jadwal sesi</option>
                 <option>Notifikasi hasil foto</option>
                 <option>Informasi promo studio</option>
               </select>
-              <div class="recipient-box"><span>Penerima simulasi</span><strong>12 pelanggan</strong></div>
-              <div class="message-preview"><small>PREVIEW PESAN</small><p>Halo! Ini pengingat sesi foto Moodbox Anda. Kami tunggu kedatangannya di studio.</p></div>
-              <button type="button" class="primary-btn full-btn" id="pushReminderBtn">Kirim Push Reminder</button>
+              <div class="recipient-box">
+                <span>Penerima simulasi</span><strong>12 pelanggan</strong>
+              </div>
+              <div class="message-preview">
+                <small>PREVIEW PESAN</small>
+                <p>
+                  Halo! Ini pengingat sesi foto Moodbox Anda. Kami tunggu kedatangannya di studio.
+                </p>
+              </div>
+              <button type="button" class="primary-btn full-btn" id="pushReminderBtn">
+                Kirim Push Reminder
+              </button>
               <small class="simulation-note">Tidak mengirim pesan sungguhan.</small>
             </section>
 
             <section class="content-card rail-card" id="crew">
-              <div class="rail-heading"><div><p class="eyebrow">STUDIO TEAM</p><h2>Crew on Duty</h2></div><span class="crew-count">3 kru</span></div>
-              <div class="crew-person"><span class="crew-avatar">AN</span><div><strong>Andra Nugraha</strong><small>Photographer</small></div><i></i></div>
-              <div class="crew-person"><span class="crew-avatar alt">SL</span><div><strong>Sarah Lestari</strong><small>Studio Assistant</small></div><i></i></div>
-              <div class="crew-person"><span class="crew-avatar third">DN</span><div><strong>Dina Nur</strong><small>Customer Support</small></div><i></i></div>
-              <button type="button" class="secondary-btn full-btn" id="changeShiftBtn">Ganti Shift</button>
+              <div class="rail-heading">
+                <div>
+                  <p class="eyebrow">STUDIO TEAM</p>
+                  <h2>Crew on Duty</h2>
+                </div>
+                <span class="crew-count">3 kru</span>
+              </div>
+              <div class="crew-person">
+                <span class="crew-avatar">AN</span>
+                <div><strong>Andra Nugraha</strong><small>Photographer</small></div>
+                <i></i>
+              </div>
+              <div class="crew-person">
+                <span class="crew-avatar alt">SL</span>
+                <div><strong>Sarah Lestari</strong><small>Studio Assistant</small></div>
+                <i></i>
+              </div>
+              <div class="crew-person">
+                <span class="crew-avatar third">DN</span>
+                <div><strong>Dina Nur</strong><small>Customer Support</small></div>
+                <i></i>
+              </div>
+              <button type="button" class="secondary-btn full-btn" id="changeShiftBtn">
+                Ganti Shift
+              </button>
               <small class="simulation-note">Data kru simulasi.</small>
             </section>
 
             <section class="content-card rail-card" id="hardware">
-              <div class="rail-heading"><div><p class="eyebrow">DEVICE HEALTH</p><h2>Diagnostik Hardware</h2></div><span class="hardware-ok">● Demo</span></div>
+              <div class="rail-heading">
+                <div>
+                  <p class="eyebrow">DEVICE HEALTH</p>
+                  <h2>Diagnostik Hardware</h2>
+                </div>
+                <span class="hardware-ok">● Demo</span>
+              </div>
               <div class="hardware-room">
                 <strong>Room A · Warm Amber</strong><span class="connected">Connected</span>
-                <p>Kamera <b>Ready</b> · Shutter <b>Ready</b></p><p>Printer <b>Ready</b> · Suhu <b>24°C</b></p>
+                <p>Kamera <b>Ready</b> · Shutter <b>Ready</b></p>
+                <p>Printer <b>Ready</b> · Suhu <b>24°C</b></p>
               </div>
               <div class="hardware-room">
                 <strong>Room B · Cloud White</strong><span class="connected">Connected</span>
-                <p>Kamera <b>Ready</b> · Shutter <b>Ready</b></p><p>Printer <b>Ready</b> · Suhu <b>23°C</b></p>
+                <p>Kamera <b>Ready</b> · Shutter <b>Ready</b></p>
+                <p>Printer <b>Ready</b> · Suhu <b>23°C</b></p>
               </div>
-              <small class="simulation-note">Status perangkat simulasi, bukan hasil pemeriksaan perangkat.</small>
+              <small class="simulation-note"
+                >Status perangkat simulasi, bukan hasil pemeriksaan perangkat.</small
+              >
             </section>
           </aside>
         </div>
 
-        <p class="demo-disclaimer">Informasi operasional selain katalog paket merupakan data simulasi untuk pratinjau desain. Data katalog paket tetap dimuat melalui API.</p>
+        <p class="demo-disclaimer">
+          Informasi operasional selain katalog paket merupakan data simulasi untuk pratinjau desain.
+          Data katalog paket tetap dimuat melalui API.
+        </p>
       </main>
     </div>
 
     <dialog id="packageDialog" class="package-dialog">
       <form id="packageForm" novalidate>
         <div class="dialog-heading">
-          <div><p class="eyebrow">FORM PAKET</p><h2 id="dialogTitle">Tambah Paket</h2></div>
+          <div>
+            <p class="eyebrow">FORM PAKET</p>
+            <h2 id="dialogTitle">Tambah Paket</h2>
+          </div>
           <button class="icon-btn" id="closeDialogBtn" type="button" aria-label="Tutup">×</button>
         </div>
         <input type="hidden" id="packageId" />
         <label class="field-label" for="packageName">Nama paket <span>*</span></label>
-        <input class="form-input" id="packageName" maxlength="60" placeholder="Contoh: Couple Signature" required />
+        <input
+          class="form-input"
+          id="packageName"
+          maxlength="60"
+          placeholder="Contoh: Couple Signature"
+          required
+        />
         <div class="form-row">
-          <div><label class="field-label" for="packageCategory">Kategori <span>*</span></label>
-            <select class="form-input" id="packageCategory" required><option value="">Pilih kategori</option></select>
+          <div>
+            <label class="field-label" for="packageCategory">Kategori <span>*</span></label>
+            <select class="form-input" id="packageCategory" required>
+              <option value="">Pilih kategori</option>
+            </select>
           </div>
-          <div><label class="field-label" for="packagePrice">Harga (Rp) <span>*</span></label>
-            <input class="form-input" id="packagePrice" type="number" min="1" step="1000" placeholder="150000" required />
+          <div>
+            <label class="field-label" for="packagePrice">Harga (Rp) <span>*</span></label>
+            <input
+              class="form-input"
+              id="packagePrice"
+              type="number"
+              min="1"
+              step="1000"
+              placeholder="150000"
+              required
+            />
           </div>
         </div>
         <div class="form-row">
-          <div><label class="field-label" for="packageDuration">Durasi (menit) <span>*</span></label>
-            <input class="form-input" id="packageDuration" type="number" min="1" step="1" placeholder="20" required />
+          <div>
+            <label class="field-label" for="packageDuration">Durasi (menit) <span>*</span></label>
+            <input
+              class="form-input"
+              id="packageDuration"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="20"
+              required
+            />
           </div>
-          <div><label class="field-label" for="packageMaxPax">Maksimal orang <span>*</span></label>
-            <input class="form-input" id="packageMaxPax" type="number" min="1" step="1" placeholder="2" required />
+          <div>
+            <label class="field-label" for="packageMaxPax">Maksimal orang <span>*</span></label>
+            <input
+              class="form-input"
+              id="packageMaxPax"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="2"
+              required
+            />
           </div>
         </div>
         <label class="field-label" for="packageDescription">Deskripsi</label>
-        <textarea class="form-input" id="packageDescription" rows="3" maxlength="180" placeholder="Jelaskan isi atau keunggulan paket..."></textarea>
+        <textarea
+          class="form-input"
+          id="packageDescription"
+          rows="3"
+          maxlength="180"
+          placeholder="Jelaskan isi atau keunggulan paket..."
+        ></textarea>
         <label class="field-label">Foto paket <span class="optional">(opsional)</span></label>
         <label class="upload-area" for="packageImageInput" id="uploadArea">
           <img id="imagePreview" alt="Preview gambar paket" hidden />
@@ -417,23 +576,40 @@
           <button class="icon-btn" id="closeWalkInBtn" type="button" aria-label="Tutup">×</button>
         </div>
 
-        <p class="walkin-description">
-          Masukkan data pelanggan yang datang langsung ke studio.
-        </p>
+        <p class="walkin-description">Masukkan data pelanggan yang datang langsung ke studio.</p>
 
         <label class="field-label" for="walkInCustomerName">Nama pelanggan *</label>
-        <input class="form-input" id="walkInCustomerName" maxlength="150"
-          autocomplete="name" required placeholder="Nama lengkap pelanggan" />
+        <input
+          class="form-input"
+          id="walkInCustomerName"
+          maxlength="150"
+          autocomplete="name"
+          required
+          placeholder="Nama lengkap pelanggan"
+        />
 
         <label class="field-label" for="walkInCustomerPhone">Nomor telepon *</label>
-        <input class="form-input" id="walkInCustomerPhone" maxlength="20"
-          inputmode="tel" autocomplete="tel" required placeholder="08xxxxxxxxxx" />
+        <input
+          class="form-input"
+          id="walkInCustomerPhone"
+          maxlength="20"
+          inputmode="tel"
+          autocomplete="tel"
+          required
+          placeholder="08xxxxxxxxxx"
+        />
 
-        <label class="field-label" for="walkInCustomerEmail">Email pelanggan
+        <label class="field-label" for="walkInCustomerEmail"
+          >Email pelanggan
           <span class="optional">(opsional)</span>
         </label>
-        <input class="form-input" id="walkInCustomerEmail" type="email"
-          maxlength="150" placeholder="nama@email.com" />
+        <input
+          class="form-input"
+          id="walkInCustomerEmail"
+          type="email"
+          maxlength="150"
+          placeholder="nama@email.com"
+        />
 
         <label class="field-label" for="walkInPackage">Paket *</label>
         <select class="form-input" id="walkInPackage" required>
@@ -458,21 +634,23 @@
           </div>
         </div>
 
-        <label class="field-label" for="walkInNotes">Catatan
+        <label class="field-label" for="walkInNotes"
+          >Catatan
           <span class="optional">(opsional)</span>
         </label>
-        <textarea class="form-input" id="walkInNotes" rows="3"
-          maxlength="500" placeholder="Catatan tambahan reservasi"></textarea>
+        <textarea
+          class="form-input"
+          id="walkInNotes"
+          rows="3"
+          maxlength="500"
+          placeholder="Catatan tambahan reservasi"
+        ></textarea>
 
         <p id="walkInFormError" class="walkin-error" role="alert"></p>
 
         <div class="dialog-actions">
-          <button class="secondary-btn" id="cancelWalkInBtn" type="button">
-            Batal
-          </button>
-          <button class="primary-btn" id="saveWalkInBtn" type="submit">
-            Simpan Reservasi
-          </button>
+          <button class="secondary-btn" id="cancelWalkInBtn" type="button">Batal</button>
+          <button class="primary-btn" id="saveWalkInBtn" type="submit">Simpan Reservasi</button>
         </div>
       </form>
     </dialog>
@@ -483,12 +661,14 @@
             <p class="eyebrow">STUDIO SCHEDULE CONTROL</p>
             <h2>Blokir Slot Jadwal</h2>
           </div>
-          <button class="icon-btn" id="closeBlockSlotBtn" type="button" aria-label="Tutup">×</button>
+          <button class="icon-btn" id="closeBlockSlotBtn" type="button" aria-label="Tutup">
+            ×
+          </button>
         </div>
 
         <p class="block-slot-description">
-          Tandai waktu yang tidak tersedia untuk operasional studio. Data pada tahap ini
-          hanya tersimpan sebagai simulasi di browser.
+          Tandai waktu yang tidak tersedia untuk operasional studio. Data pada tahap ini hanya
+          tersimpan sebagai simulasi di browser.
         </p>
 
         <label class="field-label" for="blockRoom">Ruangan *</label>
@@ -510,8 +690,14 @@
         </div>
 
         <label class="field-label" for="blockReason">Alasan blokir *</label>
-        <textarea class="form-input" id="blockReason" rows="3" maxlength="180"
-          placeholder="Contoh: Perawatan ruangan atau perbaikan peralatan" required></textarea>
+        <textarea
+          class="form-input"
+          id="blockReason"
+          rows="3"
+          maxlength="180"
+          placeholder="Contoh: Perawatan ruangan atau perbaikan peralatan"
+          required
+        ></textarea>
 
         <p class="block-slot-error" id="blockSlotError" role="alert"></p>
 
@@ -554,7 +740,9 @@
             </select>
           </div>
           <div>
-            <label class="field-label" id="voucherDiscountValueLabel" for="voucherDiscountValue">Nilai diskon</label>
+            <label class="field-label" id="voucherDiscountValueLabel" for="voucherDiscountValue"
+              >Nilai diskon</label
+            >
             <input class="form-input" id="voucherDiscountValue" type="number" min="1" required />
           </div>
         </div>

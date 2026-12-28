@@ -28,13 +28,17 @@
   }
 
   function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;",
-    })[char]);
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        })[char]
+    );
   }
 
   function rupiah(value) {
@@ -87,21 +91,21 @@
 
     const filtered = vouchers.filter((item) => {
       const matchesKeyword =
-        item.code.toLowerCase().includes(keyword) ||
-        item.name.toLowerCase().includes(keyword);
+        item.code.toLowerCase().includes(keyword) || item.name.toLowerCase().includes(keyword);
 
       const matchesStatus = filter === "all" || getStatus(item) === filter;
 
       return matchesKeyword && matchesStatus;
     });
 
-    tableBody.innerHTML = filtered.map((item) => {
-      const status = getStatus(item);
-      const quotaText = item.quota
-        ? `${item.usedCount || 0} / ${item.quota}`
-        : `${item.usedCount || 0} / ∞`;
+    tableBody.innerHTML = filtered
+      .map((item) => {
+        const status = getStatus(item);
+        const quotaText = item.quota
+          ? `${item.usedCount || 0} / ${item.quota}`
+          : `${item.usedCount || 0} / ∞`;
 
-      return `
+        return `
         <tr>
           <td>
             <strong class="voucher-code">${escapeHtml(item.code)}</strong>
@@ -123,7 +127,8 @@
           </td>
         </tr>
       `;
-    }).join("");
+      })
+      .join("");
 
     $("voucherEmptyState").hidden = filtered.length > 0;
   }
@@ -145,8 +150,7 @@
         ? "Persentase Diskon (%) *"
         : "Nominal Diskon (Rp) *";
 
-    $("voucherDiscountValue").max =
-      $("voucherDiscountType").value === "percentage" ? "100" : "";
+    $("voucherDiscountValue").max = $("voucherDiscountType").value === "percentage" ? "100" : "";
   }
 
   function openForm(item = null) {
@@ -222,9 +226,7 @@
       discountType: $("voucherDiscountType").value,
       discountValue: Number($("voucherDiscountValue").value),
       minPurchase: Number($("voucherMinPurchase").value || 0),
-      maxDiscount: $("voucherMaxDiscount").value
-        ? Number($("voucherMaxDiscount").value)
-        : null,
+      maxDiscount: $("voucherMaxDiscount").value ? Number($("voucherMaxDiscount").value) : null,
       quota: $("voucherQuota").value ? Number($("voucherQuota").value) : null,
       usedCount: existing ? existing.usedCount || 0 : 0,
       startsAt: $("voucherStartsAt").value,
@@ -239,7 +241,7 @@
     }
 
     if (existing) {
-      vouchers = vouchers.map((item) => String(item.id) === id ? data : item);
+      vouchers = vouchers.map((item) => (String(item.id) === id ? data : item));
     } else {
       vouchers.unshift(data);
     }
@@ -268,10 +270,7 @@
       return;
     }
 
-    if (
-      button.dataset.action === "delete" &&
-      window.confirm(`Hapus voucher "${item.code}"?`)
-    ) {
+    if (button.dataset.action === "delete" && window.confirm(`Hapus voucher "${item.code}"?`)) {
       vouchers = vouchers.filter((entry) => entry.id !== item.id);
       saveVouchers();
       render();
@@ -284,4 +283,3 @@
 
   render();
 })();
-

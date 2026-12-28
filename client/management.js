@@ -440,10 +440,7 @@ ${totalRows} data`;
     roomSelect.innerHTML =
       '<option value="">Pilih ruangan</option>' +
       (roomResult.data || [])
-        .map(
-          (room) =>
-            `<option value="${Number(room.id)}">${escapeHTML(room.name)}</option>`
-        )
+        .map((room) => `<option value="${Number(room.id)}">${escapeHTML(room.name)}</option>`)
         .join("");
 
     if (!allPackages.length) {
@@ -489,7 +486,6 @@ ${totalRows} data`;
             return `<option value="${escapeHTML(slot.time)}" ${booked ? "disabled" : ""}>${escapeHTML(label)}</option>`;
           })
           .join("");
-
     } catch (error) {
       timeSelect.innerHTML = '<option value="">Gagal memuat jadwal</option>';
       $("walkInFormError").textContent = error.message;
@@ -576,9 +572,7 @@ ${totalRows} data`;
       const booking = result.data || {};
       walkInDialog.close();
 
-      showToast(
-        `Walk-In berhasil disimpan. Kode booking: ${booking.code || "tersimpan"}`
-      );
+      showToast(`Walk-In berhasil disimpan. Kode booking: ${booking.code || "tersimpan"}`);
     } catch (error) {
       errorLabel.textContent = error.message;
     } finally {
@@ -621,7 +615,8 @@ ${totalRows} data`;
     list.innerHTML = items
       .slice()
       .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
-      .map((item) => `
+      .map(
+        (item) => `
         <article class="block-slot-item">
           <div class="block-slot-item-info">
             <strong>${escapeHTML(item.roomName)}</strong>
@@ -631,7 +626,8 @@ ${totalRows} data`;
           <button class="block-slot-remove" type="button"
             data-block-id="${escapeHTML(item.id)}">Batalkan</button>
         </article>
-      `)
+      `
+      )
       .join("");
   }
 
@@ -686,9 +682,7 @@ ${totalRows} data`;
         const isPast = slot.status === "past";
         const isBlocked = blocked.some(
           (item) =>
-            String(item.roomId) === String(roomId) &&
-            item.date === date &&
-            item.time === slot.time
+            String(item.roomId) === String(roomId) && item.date === date && item.time === slot.time
         );
 
         const option = document.createElement("option");
@@ -709,8 +703,7 @@ ${totalRows} data`;
       }
     } catch (error) {
       select.innerHTML = '<option value="">Gagal memuat jam</option>';
-      $("blockSlotError").textContent =
-        error.message || "Gagal memuat ketersediaan slot.";
+      $("blockSlotError").textContent = error.message || "Gagal memuat ketersediaan slot.";
     }
   }
 
@@ -765,10 +758,7 @@ ${totalRows} data`;
 
     const items = getBlockedSlots();
     const duplicate = items.some(
-      (item) =>
-        String(item.roomId) === String(roomId) &&
-        item.date === date &&
-        item.time === time
+      (item) => String(item.roomId) === String(roomId) && item.date === date && item.time === time
     );
 
     if (duplicate) {
@@ -864,9 +854,7 @@ ${totalRows} data`;
 
       const csv = [
         columns.map(([label]) => csvCell(label)).join(","),
-        ...bookings.map((booking) =>
-          columns.map(([, key]) => csvCell(booking[key])).join(",")
-        ),
+        ...bookings.map((booking) => columns.map(([, key]) => csvCell(booking[key])).join(",")),
       ].join("\r\n");
 
       const blob = new Blob(["\uFEFF" + csv], {

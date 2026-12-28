@@ -750,15 +750,15 @@ footer p {
    ========================================= */
 
 :root {
-  --bg: #FAF7F2;
-  --surface: #FFFFFF;
-  --soft: #F4EFEB;
-  --accent: #C86D51;
-  --accent-light: #F9EDE7;
-  --brown: #34251F;
-  --text: #1F1C1A;
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --soft: #f4efeb;
+  --accent: #c86d51;
+  --accent-light: #f9ede7;
+  --brown: #34251f;
+  --text: #1f1c1a;
   --muted: #716860;
-  --border: #E8E2D9;
+  --border: #e8e2d9;
   --radius: 20px;
 }
 
@@ -770,7 +770,9 @@ body {
   line-height: 1.6;
 }
 
-h1, h2, h3,
+h1,
+h2,
+h3,
 button,
 .nav-links {
   font-family: "Plus Jakarta Sans", "Inter", Arial, sans-serif;
@@ -809,11 +811,11 @@ button,
 
 .page-heading {
   padding: 48px max(6%, calc((100% - 1280px) / 2));
-  background: #F8EEE7;
+  background: #f8eee7;
 }
 
 .eyebrow {
-  color: #A95D45;
+  color: #a95d45;
   letter-spacing: 1.4px;
   font-size: 10px;
 }
@@ -908,12 +910,12 @@ button,
 
 .package-card.chosen {
   border: 1.5px solid var(--accent);
-  box-shadow: 0 8px 24px rgba(200, 109, 81, 0.10);
+  box-shadow: 0 8px 24px rgba(200, 109, 81, 0.1);
 }
 
 .tag {
   background: var(--accent-light);
-  color: #9D523D;
+  color: #9d523d;
   border-radius: 20px;
   padding: 6px 10px;
 }
@@ -956,7 +958,7 @@ button,
 .theme-card.selected,
 .template-card.selected {
   border: 1.5px solid var(--accent);
-  box-shadow: 0 5px 16px rgba(200, 109, 81, 0.10);
+  box-shadow: 0 5px 16px rgba(200, 109, 81, 0.1);
 }
 
 .theme-art,
@@ -1003,7 +1005,7 @@ button,
 }
 
 .primary-button:hover {
-  background: #A95740;
+  background: #a95740;
 }
 
 .outline-button {
@@ -1019,7 +1021,7 @@ button,
 
 footer {
   padding: 48px max(5%, calc((100% - 1280px) / 2));
-  background: #F4ECE5;
+  background: #f4ece5;
 }
 
 .schedule-form,
@@ -1628,7 +1630,6 @@ footer {
   font-size: 26px;
 }
 
-
 /* ==========================================
    DATA PEMESAN
 ========================================== */
@@ -2104,7 +2105,6 @@ footer {
   }
 }
 
-
 /* ==========================================
    FULL WIDTH HALAMAN PEMBAYARAN
 ========================================== */
@@ -2125,7 +2125,6 @@ footer {
   width: 100%;
   max-width: none;
 }
-
 
 /* =========================================
    MOODBOX - ADD-ON EKSTRA & PROPERTI
@@ -2171,7 +2170,9 @@ footer {
   border: 1px solid #e9e2da;
   border-radius: 17px;
   background: #fff;
-  transition: border-color 180ms ease, background 180ms ease,
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
     box-shadow 180ms ease;
 }
 

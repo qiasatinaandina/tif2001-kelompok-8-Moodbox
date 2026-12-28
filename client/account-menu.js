@@ -104,9 +104,7 @@
     );
 
     if (role === "admin") {
-      menu.append(
-        createItem("Dashboard Management", "management.html", "account-menu-link")
-      );
+      menu.append(createItem("Dashboard Management", "management.html", "account-menu-link"));
     }
 
     const logout = document.createElement("button");

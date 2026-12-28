@@ -782,7 +782,10 @@ body {
 .brand-copy small {
   margin-top: 6px;
   color: #a18b79;
-  font: 700 8px "DM Sans", Arial, sans-serif;
+  font:
+    700 8px "DM Sans",
+    Arial,
+    sans-serif;
   letter-spacing: 1.5px;
 }
 
@@ -1186,7 +1189,10 @@ body {
   border-radius: 7px;
   background: #fff;
   color: var(--espresso);
-  font: 9px "DM Sans", Arial, sans-serif;
+  font:
+    9px "DM Sans",
+    Arial,
+    sans-serif;
 }
 
 .live-pill {
@@ -1394,7 +1400,10 @@ body {
   border-radius: 6px;
   background: #fff;
   color: #795c46;
-  font: 700 7px "DM Sans", Arial, sans-serif;
+  font:
+    700 7px "DM Sans",
+    Arial,
+    sans-serif;
   cursor: pointer;
 }
 
@@ -1405,7 +1414,10 @@ body {
   border: 0;
   background: transparent;
   color: #956b4d;
-  font: 700 8px "DM Sans", Arial, sans-serif;
+  font:
+    700 8px "DM Sans",
+    Arial,
+    sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -1426,7 +1438,10 @@ body {
   border-radius: 7px;
   background: white;
   color: #665342;
-  font: 9px "DM Sans", Arial, sans-serif;
+  font:
+    9px "DM Sans",
+    Arial,
+    sans-serif;
 }
 
 .recipient-box {
@@ -1899,7 +1914,6 @@ tbody tr:hover {
   }
 }
 
-
 /* GOOGLE DRIVE STORAGE PANEL */
 .drive-storage {
   padding: 15px;
@@ -1991,7 +2005,6 @@ tbody tr:hover {
   font-weight: 700;
 }
 
-
 /* READABILITY AND SHARPNESS IMPROVEMENT */
 body {
   font-size: 14px;
@@ -2079,7 +2092,6 @@ body {
 .catalog-stats strong {
   font-size: 17px;
 }
-
 
 /* =========================================
    VOUCHER MANAGEMENT
@@ -2342,7 +2354,6 @@ body {
   transform: translateY(-1px);
 }
 
-
 /* Memungkinkan sidebar digulir secara vertikal */
 .sidebar {
   height: 100vh;
@@ -2365,7 +2376,6 @@ body {
 .sidebar::-webkit-scrollbar-track {
   background: transparent;
 }
-
 
 /* ACCOUNT MENU - MANAGEMENT HEADER */
 .topbar {

@@ -50,11 +50,11 @@
       </nav>
 
       <button class="profile" type="button" aria-label="Profil pengguna">
-  <svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="8" r="4"></circle>
-    <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
-  </svg>
-</button>
+        <svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+        </svg>
+      </button>
     </header>
 
     <section class="page-heading" id="booking">
@@ -66,13 +66,11 @@
     <main class="layout">
       <div class="booking-content">
         <div class="steps" aria-label="Tahapan booking">
-        <span class="current" data-step="1" aria-current="step">
-          1. Paket & Tema
-        </span>
-        <span data-step="2">2. Jadwal & Jam</span>
-        <span data-step="3">3. Add-on & Item</span>
-        <span data-step="4">4. Pembayaran</span>
-      </div>
+          <span class="current" data-step="1" aria-current="step"> 1. Paket & Tema </span>
+          <span data-step="2">2. Jadwal & Jam</span>
+          <span data-step="3">3. Add-on & Item</span>
+          <span data-step="4">4. Pembayaran</span>
+        </div>
 
         <section class="section" id="kategori">
           <div class="section-heading">
@@ -87,8 +85,12 @@
             <button class="chip" data-category="Solo" type="button">Solo / Personal</button>
             <button class="chip" data-category="Duo" type="button">Duo / Bestie</button>
             <button class="chip" data-category="Family" type="button">Family / Grup</button>
-            <button class="chip" data-category="Graduation" type="button">Graduation Special</button>
-            <button class="chip" data-category="Prewedding" type="button">Prewedding & Couple</button>
+            <button class="chip" data-category="Graduation" type="button">
+              Graduation Special
+            </button>
+            <button class="chip" data-category="Prewedding" type="button">
+              Prewedding & Couple
+            </button>
           </div>
         </section>
 
@@ -174,474 +176,594 @@
 
         <!-- LANGKAH 3: ADD-ON DAN ITEM TAMBAHAN -->
         <section class="section" id="addon-stage">
-  <div class="section-heading addon-heading">
-    <div>
-      <p class="eyebrow">ADD-ON & ITEM TAMBAHAN</p>
-      <h2>Add-on & Item Tambahan</h2>
-    </div>
-    <p class="muted">Lengkapi pengalaman sesi foto dengan layanan tambahan pilihan.</p>
-  </div>
+          <div class="section-heading addon-heading">
+            <div>
+              <p class="eyebrow">ADD-ON & ITEM TAMBAHAN</p>
+              <h2>Add-on & Item Tambahan</h2>
+            </div>
+            <p class="muted">Lengkapi pengalaman sesi foto dengan layanan tambahan pilihan.</p>
+          </div>
 
-  <div class="addon-list">
-    <article class="addon-card addon-card-wide">
-      <label class="addon-choice">
-        <span class="addon-icon">
-          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <rect x="6" y="6" width="12" height="12" rx="1"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-        </span>
-        <span class="addon-copy">
-          <strong>Extra 4R Frame Strip</strong>
-          <small>Tambahan cetak frame foto.</small>
-          <b>Rp25.000 / item</b>
-        </span>
-        <input type="checkbox" id="addon-frame" />
-      </label>
-      <div class="addon-quantity">
-        <label for="addon-frame-quantity">Jumlah item</label>
-        <input type="number" id="addon-frame-quantity" min="1" max="10" value="1" disabled />
-      </div>
-    </article>
+          <div class="addon-list">
+            <article class="addon-card addon-card-wide">
+              <label class="addon-choice">
+                <span class="addon-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="25"
+                    height="25"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <rect x="6" y="6" width="12" height="12" rx="1" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </span>
+                <span class="addon-copy">
+                  <strong>Extra 4R Frame Strip</strong>
+                  <small>Tambahan cetak frame foto.</small>
+                  <b>Rp25.000 / item</b>
+                </span>
+                <input type="checkbox" id="addon-frame" />
+              </label>
+              <div class="addon-quantity">
+                <label for="addon-frame-quantity">Jumlah item</label>
+                <input
+                  type="number"
+                  id="addon-frame-quantity"
+                  min="1"
+                  max="10"
+                  value="1"
+                  disabled
+                />
+              </div>
+            </article>
 
-    <article class="addon-card">
-      <label class="addon-choice">
-        <span class="addon-icon">
-          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
-            <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>
-          </svg>
-        </span>
-        <span class="addon-copy">
-          <strong>Retouch & Color Grading</strong>
-          <small>Penyempurnaan warna dan hasil foto.</small>
-          <b>Rp35.000</b>
-        </span>
-        <input type="checkbox" id="addon-retouch" />
-      </label>
-    </article>
+            <article class="addon-card">
+              <label class="addon-choice">
+                <span class="addon-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="25"
+                    height="25"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
+                    <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+                  </svg>
+                </span>
+                <span class="addon-copy">
+                  <strong>Retouch & Color Grading</strong>
+                  <small>Penyempurnaan warna dan hasil foto.</small>
+                  <b>Rp35.000</b>
+                </span>
+                <input type="checkbox" id="addon-retouch" />
+              </label>
+            </article>
 
-    <article class="addon-card">
-      <label class="addon-choice">
-        <span class="addon-icon">
-          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="3" width="16" height="18" rx="2"/>
-            <rect x="7" y="6" width="10" height="10" rx="1"/>
-            <path d="M9 18h6"/>
-          </svg>
-        </span>
-        <span class="addon-copy">
-          <strong>Acrylic Desk Frame</strong>
-          <small>Tambahan frame akrilik meja.</small>
-          <b>Rp45.000</b>
-        </span>
-        <input type="checkbox" id="addon-acrylic" />
-      </label>
-    </article>
+            <article class="addon-card">
+              <label class="addon-choice">
+                <span class="addon-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="25"
+                    height="25"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="4" y="3" width="16" height="18" rx="2" />
+                    <rect x="7" y="6" width="10" height="10" rx="1" />
+                    <path d="M9 18h6" />
+                  </svg>
+                </span>
+                <span class="addon-copy">
+                  <strong>Acrylic Desk Frame</strong>
+                  <small>Tambahan frame akrilik meja.</small>
+                  <b>Rp45.000</b>
+                </span>
+                <input type="checkbox" id="addon-acrylic" />
+              </label>
+            </article>
 
-    <article class="addon-card">
-      <label class="addon-choice">
-        <span class="addon-icon">
-          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 7v5l3 2"/>
-          </svg>
-        </span>
-        <span class="addon-copy">
-          <strong>Extra Time +10 Menit</strong>
-          <small>Tambahan durasi sesi foto.</small>
-          <b>Rp50.000</b>
-        </span>
-        <input type="checkbox" id="addon-time" />
-      </label>
-    </article>
+            <article class="addon-card">
+              <label class="addon-choice">
+                <span class="addon-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="25"
+                    height="25"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                </span>
+                <span class="addon-copy">
+                  <strong>Extra Time +10 Menit</strong>
+                  <small>Tambahan durasi sesi foto.</small>
+                  <b>Rp50.000</b>
+                </span>
+                <input type="checkbox" id="addon-time" />
+              </label>
+            </article>
 
-    <article class="addon-card">
-      <label class="addon-choice">
-        <span class="addon-icon">
-          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12c0-4 3-7 7-7 2 0 4 1 5 3l3 1-2 3c0 4-3 7-7 7-3 0-6-3-6-7z"/>
-            <path d="M9 10h.01M15 10h.01M10 15c1.3 1 2.7 1 4 0"/>
-          </svg>
-        </span>
-        <span class="addon-copy">
-          <strong>Pet Entry</strong>
-          <small>Pilihan membawa hewan peliharaan.</small>
-          <b>Rp30.000</b>
-        </span>
-        <input type="checkbox" id="addon-pet" />
-      </label>
-    </article>
-  </div>
+            <article class="addon-card">
+              <label class="addon-choice">
+                <span class="addon-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="25"
+                    height="25"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 12c0-4 3-7 7-7 2 0 4 1 5 3l3 1-2 3c0 4-3 7-7 7-3 0-6-3-6-7z" />
+                    <path d="M9 10h.01M15 10h.01M10 15c1.3 1 2.7 1 4 0" />
+                  </svg>
+                </span>
+                <span class="addon-copy">
+                  <strong>Pet Entry</strong>
+                  <small>Pilihan membawa hewan peliharaan.</small>
+                  <b>Rp30.000</b>
+                </span>
+                <input type="checkbox" id="addon-pet" />
+              </label>
+            </article>
+          </div>
 
-  <p class="note">
-    Harga add-on merupakan simulasi frontend dan belum terhubung
-    dengan backend maupun pembayaran.
-  </p>
-</section>
+          <p class="note">
+            Harga add-on merupakan simulasi frontend dan belum terhubung dengan backend maupun
+            pembayaran.
+          </p>
+        </section>
 
         <!-- LANGKAH 2: JADWAL DAN JAM -->
         <!-- LANGKAH 2: JADWAL DAN JAM -->
-<section class="section booking-stage" id="schedule-stage" hidden>
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">LANGKAH 2</p>
-      <h2>Pilih Jadwal & Jam Studio</h2>
-      <p class="muted">
-        Pilih tanggal terlebih dahulu, kemudian tentukan studio dan jam sesi foto.
-      </p>
-    </div>
-  </div>
-
-  <div class="reservation-layout">
-    <!-- KALENDER RESERVASI -->
-    <div class="reservation-calendar">
-      <div class="reservation-panel-heading">
-        <div>
-          <p class="eyebrow">RESERVATION DATE</p>
-          <h3>Kalender Reservasi</h3>
-        </div>
-      </div>
-
-      <div class="calendar-navigation">
-        <button
-          type="button"
-          class="calendar-nav-button"
-          id="calendar-prev"
-          aria-label="Bulan sebelumnya"
-        >
-          &#8249;
-        </button>
-
-        <h4 id="calendar-month-year">Memuat kalender...</h4>
-
-        <button
-          type="button"
-          class="calendar-nav-button"
-          id="calendar-next"
-          aria-label="Bulan berikutnya"
-        >
-          &#8250;
-        </button>
-      </div>
-
-      <div class="calendar-weekdays" aria-hidden="true">
-        <span>Min</span>
-        <span>Sen</span>
-        <span>Sel</span>
-        <span>Rab</span>
-        <span>Kam</span>
-        <span>Jum</span>
-        <span>Sab</span>
-      </div>
-
-      <div
-        class="calendar-days"
-        id="calendar-days"
-        aria-label="Tanggal reservasi"
-      ></div>
-
-      <div class="calendar-legend">
-        <span><i class="legend-dot available"></i> Tersedia</span>
-        <span><i class="legend-dot limited"></i> Terbatas</span>
-        <span><i class="legend-dot full"></i> Penuh</span>
-      </div>
-
-      <p class="calendar-note">
-        Ketersediaan jadwal diperbarui berdasarkan data ruangan dari server.
-      </p>
-
-      <input
-        type="hidden"
-        id="booking-date"
-        name="booking-date"
-        required
-      />
-    </div>
-
-    <!-- MATRIKS SESI STUDIO -->
-    <div class="reservation-sessions">
-      <div class="reservation-panel-heading">
-        <div>
-          <p class="eyebrow">STUDIO AVAILABILITY</p>
-          <h3>Matriks Sesi Studio</h3>
-          <p class="muted" id="slot-status" role="status">
-            Pilih tanggal untuk melihat jadwal studio.
-          </p>
-        </div>
-      </div>
-
-      <div class="slot-matrix-wrapper">
-        <div id="slot-list" class="slot-matrix">
-          <p>Jadwal studio akan ditampilkan di sini.</p>
-        </div>
-      </div>
-
-      <div class="session-legend">
-        <span><i class="legend-dot available"></i> Tersedia</span>
-        <span><i class="legend-dot full"></i> Penuh</span>
-        <span><i class="legend-dot selected"></i> Dipilih</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- INFORMASI PENTING -->
-  <div class="reservation-information">
-    <div>
-      <p class="eyebrow">PLEASE TAKE NOTE</p>
-      <h3>Informasi Penting Sebelum Reservasi</h3>
-    </div>
-
-    <div class="reservation-info-grid">
-      <div class="reservation-info-item">
-        <span class="info-number">01</span>
-        <div>
-          <h4>Datang Lebih Awal</h4>
-          <p>Harap hadir 10 menit sebelum jadwal sesi foto.</p>
-        </div>
-      </div>
-
-      <div class="reservation-info-item">
-        <span class="info-number">02</span>
-        <div>
-          <h4>Durasi Sesi</h4>
-          <p>Timer sesi foto berjalan otomatis selama 25 menit.</p>
-        </div>
-      </div>
-
-      <div class="reservation-info-item">
-        <span class="info-number">03</span>
-        <div>
-          <h4>Perubahan Jadwal</h4>
-          <p>
-            Pengajuan perubahan jadwal melalui WhatsApp Concierge
-            paling lambat 24 jam sebelum reservasi.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="stage-actions">
-    <button class="outline-button" id="back-to-package" type="button">
-      Kembali
-    </button>
-  </div>
-</section>
-
-      <section class="section booking-stage" id="customer-stage" hidden>
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">LANGKAH 3</p>
-            <h2>Data Pemesan dan Informasi Kontak</h2>
-            <p class="muted">
-              Lengkapi informasi berikut untuk keperluan reservasi dan pengiriman tiket digital.
-            </p>
-          </div>
-        </div>
-
-        <form id="customer-form" class="customer-form">
-          <div class="customer-form-grid">
-            <div class="form-group">
-              <label for="customer-name">Nama Lengkap <span>*</span></label>
-              <input
-                type="text"
-                id="customer-name"
-                name="customer-name"
-                placeholder="Masukkan nama lengkap"
-                autocomplete="name"
-                required
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="customer-whatsapp">Nomor WhatsApp Aktif <span>*</span></label>
-              <input
-                type="tel"
-                id="customer-whatsapp"
-                name="customer-whatsapp"
-                placeholder="Contoh: 081234567890"
-                autocomplete="tel"
-                required
-              />
-              <small>Digunakan untuk informasi reservasi dan pengiriman tiket digital.</small>
-            </div>
-
-            <div class="form-group">
-              <label for="customer-email">Alamat Email <span>*</span></label>
-              <input
-                type="email"
-                id="customer-email"
-                name="customer-email"
-                placeholder="nama@email.com"
-                autocomplete="email"
-                required
-              />
-              <small>Digunakan sebagai kontak tambahan dan untuk konfirmasi booking.</small>
-            </div>
-
-            <div class="form-group customer-note-group">
-              <label for="customer-note">Catatan Khusus <span>(Opsional)</span></label>
-              <textarea
-                id="customer-note"
-                name="customer-note"
-                rows="4"
-                placeholder="Tuliskan permintaan khusus jika ada..."
-              ></textarea>
+        <section class="section booking-stage" id="schedule-stage" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LANGKAH 2</p>
+              <h2>Pilih Jadwal & Jam Studio</h2>
+              <p class="muted">
+                Pilih tanggal terlebih dahulu, kemudian tentukan studio dan jam sesi foto.
+              </p>
             </div>
           </div>
 
-          <div class="customer-props-note">
-            <strong>Informasi Properti Studio</strong>
-            <p>
-              Studio menyediakan berbagai properti umum yang dapat digunakan secara gratis.
-              Silakan mengambil properti yang tersedia di meja resepsionis.
-            </p>
-          </div>
-
-          <p class="status-message" id="customer-status" role="status"></p>
-          <div class="stage-actions">
-            <button class="outline-button" id="customer-back-to-package" type="button">
-              Kembali
-            </button>
-          </div>
-        </form>
-      </section>
-
-            <!-- LANGKAH 4: PEMBAYARAN -->
-      <section class="section booking-stage payment-stage" id="payment-stage" hidden>
-        <div class="payment-heading">
-          <p class="eyebrow">LANGKAH 4 / 4</p>
-          <h2>Pembayaran Digital & Konfirmasi</h2>
-          <p class="muted">Periksa kembali reservasi dan pilih metode pembayaran.</p>
-        </div>
-
-        <div class="payment-layout">
-          <!-- KOLOM KIRI -->
-          <div class="payment-left">
-            <section class="payment-card">
-              <p class="eyebrow">RESERVATION DETAILS</p>
-              <h3>Detail Reservasi</h3>
-              <div class="payment-detail-row"><span>Paket</span><strong id="payment-package">-</strong></div>
-              <div class="payment-detail-row"><span>Kategori</span><strong id="payment-category">-</strong></div>
-              <div class="payment-detail-row"><span>Tema</span><strong id="payment-theme">-</strong></div>
-              <div class="payment-detail-row"><span>Template</span><strong id="payment-template">-</strong></div>
-              <div class="payment-detail-row"><span>Tanggal</span><strong id="payment-date">-</strong></div>
-              <div class="payment-detail-row"><span>Jam</span><strong id="payment-time">-</strong></div>
-              <div class="payment-detail-row"><span>Studio</span><strong id="payment-room">-</strong></div>
-              <div class="payment-detail-row"><span>Nama pemesan</span><strong id="payment-customer">-</strong></div>
-              <div class="payment-detail-row"><span>WhatsApp</span><strong id="payment-whatsapp">-</strong></div>
-              <div class="payment-detail-row"><span>Email</span><strong id="payment-email">-</strong></div>
-              <div class="payment-detail-row"><span>Add-on</span><strong id="payment-addons">Tidak ada</strong></div>
-            </section>
-
-            <section class="payment-card">
-              <p class="eyebrow">VOUCHER</p>
-              <h3>Gunakan Voucher</h3>
-              <div class="voucher-control">
-                <input id="payment-voucher" type="text" placeholder="Masukkan kode voucher" />
-                <button type="button" class="outline-button" id="apply-voucher">Gunakan</button>
-              </div>
-              <p class="payment-feedback" id="voucher-feedback" role="status"></p>
-            </section>
-
-            <section class="payment-card">
-              <p class="eyebrow">PAYMENT SUMMARY</p>
-              <h3>Rincian Biaya</h3>
-              <div class="payment-detail-row"><span>Harga paket</span><strong id="bill-package">Rp0</strong></div>
-              <div class="payment-detail-row"><span>Add-on & item</span><strong id="bill-addon">Rp0</strong></div>
-              <div class="payment-detail-row"><span>Voucher</span><strong id="bill-discount">-Rp0</strong></div>
-              <div class="payment-detail-row"><span>Biaya layanan</span><strong id="bill-fee">Rp0</strong></div>
-              <div class="payment-total-row"><span>Total pembayaran</span><strong id="bill-total">Rp0</strong></div>
-              <p class="muted">Rincian harga ini merupakan simulasi frontend.</p>
-            </section>
-
-            <button type="button" class="primary-button" id="check-payment">
-              Saya Sudah Bayar (Cek Otomatis)
-            </button>
-            <p class="payment-feedback" id="payment-check-status" role="status">
-              Status pembayaran: Menunggu pembayaran.
-            </p>
-            <button type="button" class="outline-button payment-back-button" id="edit-reservation">
-              Ubah Jadwal/Rincian Pesanan
-            </button>
-          </div>
-
-          <!-- KOLOM KANAN -->
-          <div class="payment-right">
-            <section class="payment-card payment-method-card">
-              <p class="eyebrow">PAYMENT METHOD</p>
-              <h3>Pilih Metode Pembayaran</h3>
-
-              <label class="payment-method-option">
-                <input type="radio" name="payment-method" value="QRIS" checked />
-                <span><strong>QRIS & Instant E-Wallet</strong><small>QRIS, GoPay, OVO, ShopeePay, dan lainnya</small></span>
-              </label>
-              <label class="payment-method-option">
-                <input type="radio" name="payment-method" value="Virtual Account" />
-                <span><strong>Virtual Account</strong><small>BCA, Mandiri, BNI, BRI, dan Permata</small></span>
-              </label>
-              <label class="payment-method-option">
-                <input type="radio" name="payment-method" value="Kartu" />
-                <span><strong>Kartu Kredit/Debit</strong><small>Visa, Mastercard, dan JCB</small></span>
-              </label>
-            </section>
-
-            <section class="payment-card qr-payment-card">
-              <div class="payment-countdown">
-                <span>Batas waktu pembayaran (simulasi)</span>
-                <strong id="payment-countdown">15:00</strong>
-              </div>
-              <p class="eyebrow">SCAN TO PAY</p>
-              <h3>QR Pembayaran</h3>
-              <div class="qr-demo">
-                <div class="qr-demo-pattern" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span>
-                  <span></span><span></span><span></span><span></span>
-                  <span></span><span></span><span></span><span></span>
-                  <span></span><span></span><span></span><span></span>
+          <div class="reservation-layout">
+            <!-- KALENDER RESERVASI -->
+            <div class="reservation-calendar">
+              <div class="reservation-panel-heading">
+                <div>
+                  <p class="eyebrow">RESERVATION DATE</p>
+                  <h3>Kalender Reservasi</h3>
                 </div>
-                <strong>QR DEMO</strong>
-                <small>Bukan kode pembayaran sungguhan</small>
               </div>
-              <p class="muted qr-instruction">Area QR ini hanya tampilan simulasi. Pembayaran belum dapat dilakukan melalui halaman ini.</p>
 
-              <div class="booking-code-box">
-                <span>Kode Reservasi</span>
-                <strong id="payment-booking-code">MBX-DEMO</strong>
-              </div>
-              <div class="payment-amount-box">
-                <span>Total yang harus dibayar</span>
-                <strong id="qr-total">Rp0</strong>
-              </div>
-              <div class="waiting-payment">
-                <span class="waiting-dot"></span>
-                <strong id="payment-status-label">Menunggu Pembayaran</strong>
-              </div>
-              <p class="muted">Status pembayaran akan diperbarui otomatis setelah integrasi penyedia pembayaran tersedia.</p>
-            </section>
+              <div class="calendar-navigation">
+                <button
+                  type="button"
+                  class="calendar-nav-button"
+                  id="calendar-prev"
+                  aria-label="Bulan sebelumnya"
+                >
+                  &#8249;
+                </button>
 
-            <section class="payment-card">
-              <p class="eyebrow">PAYMENT GUIDE</p>
-              <h3>Panduan Pembayaran</h3>
-              <ol class="payment-guide">
-                <li><strong>Pilih metode</strong><span>Tentukan metode pembayaran yang tersedia.</span></li>
-                <li><strong>Lakukan pembayaran</strong><span>Ikuti instruksi dari penyedia pembayaran.</span></li>
-                <li><strong>Periksa status</strong><span>Konfirmasi pembayaran setelah integrasi aktif.</span></li>
-              </ol>
-            </section>
+                <h4 id="calendar-month-year">Memuat kalender...</h4>
+
+                <button
+                  type="button"
+                  class="calendar-nav-button"
+                  id="calendar-next"
+                  aria-label="Bulan berikutnya"
+                >
+                  &#8250;
+                </button>
+              </div>
+
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Min</span>
+                <span>Sen</span>
+                <span>Sel</span>
+                <span>Rab</span>
+                <span>Kam</span>
+                <span>Jum</span>
+                <span>Sab</span>
+              </div>
+
+              <div class="calendar-days" id="calendar-days" aria-label="Tanggal reservasi"></div>
+
+              <div class="calendar-legend">
+                <span><i class="legend-dot available"></i> Tersedia</span>
+                <span><i class="legend-dot limited"></i> Terbatas</span>
+                <span><i class="legend-dot full"></i> Penuh</span>
+              </div>
+
+              <p class="calendar-note">
+                Ketersediaan jadwal diperbarui berdasarkan data ruangan dari server.
+              </p>
+
+              <input type="hidden" id="booking-date" name="booking-date" required />
+            </div>
+
+            <!-- MATRIKS SESI STUDIO -->
+            <div class="reservation-sessions">
+              <div class="reservation-panel-heading">
+                <div>
+                  <p class="eyebrow">STUDIO AVAILABILITY</p>
+                  <h3>Matriks Sesi Studio</h3>
+                  <p class="muted" id="slot-status" role="status">
+                    Pilih tanggal untuk melihat jadwal studio.
+                  </p>
+                </div>
+              </div>
+
+              <div class="slot-matrix-wrapper">
+                <div id="slot-list" class="slot-matrix">
+                  <p>Jadwal studio akan ditampilkan di sini.</p>
+                </div>
+              </div>
+
+              <div class="session-legend">
+                <span><i class="legend-dot available"></i> Tersedia</span>
+                <span><i class="legend-dot full"></i> Penuh</span>
+                <span><i class="legend-dot selected"></i> Dipilih</span>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="payment-information-grid">
-          <div class="payment-info-card"><strong>Keamanan Transaksi</strong><p>Keamanan transaksi akan mengikuti standar penyedia pembayaran setelah integrasi dilakukan.</p></div>
-          <div class="payment-info-card"><strong>Perubahan Jadwal</strong><p>Hubungi layanan pelanggan untuk mendapatkan informasi kebijakan perubahan jadwal.</p></div>
-          <div class="payment-info-card"><strong>WhatsApp Concierge</strong><p>Tim Moodbox dapat membantu pertanyaan terkait reservasi.</p></div>
-          <div class="payment-info-card"><strong>Fasilitas Sesi Foto</strong><p>Akses Google Drive, pilihan warna background, wireless shutter remote, dan monitor live preview.</p></div>
-        </div>
-      </section>
-      <section class="help-box">
+          <!-- INFORMASI PENTING -->
+          <div class="reservation-information">
+            <div>
+              <p class="eyebrow">PLEASE TAKE NOTE</p>
+              <h3>Informasi Penting Sebelum Reservasi</h3>
+            </div>
+
+            <div class="reservation-info-grid">
+              <div class="reservation-info-item">
+                <span class="info-number">01</span>
+                <div>
+                  <h4>Datang Lebih Awal</h4>
+                  <p>Harap hadir 10 menit sebelum jadwal sesi foto.</p>
+                </div>
+              </div>
+
+              <div class="reservation-info-item">
+                <span class="info-number">02</span>
+                <div>
+                  <h4>Durasi Sesi</h4>
+                  <p>Timer sesi foto berjalan otomatis selama 25 menit.</p>
+                </div>
+              </div>
+
+              <div class="reservation-info-item">
+                <span class="info-number">03</span>
+                <div>
+                  <h4>Perubahan Jadwal</h4>
+                  <p>
+                    Pengajuan perubahan jadwal melalui WhatsApp Concierge paling lambat 24 jam
+                    sebelum reservasi.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-actions">
+            <button class="outline-button" id="back-to-package" type="button">Kembali</button>
+          </div>
+        </section>
+
+        <section class="section booking-stage" id="customer-stage" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LANGKAH 3</p>
+              <h2>Data Pemesan dan Informasi Kontak</h2>
+              <p class="muted">
+                Lengkapi informasi berikut untuk keperluan reservasi dan pengiriman tiket digital.
+              </p>
+            </div>
+          </div>
+
+          <form id="customer-form" class="customer-form">
+            <div class="customer-form-grid">
+              <div class="form-group">
+                <label for="customer-name">Nama Lengkap <span>*</span></label>
+                <input
+                  type="text"
+                  id="customer-name"
+                  name="customer-name"
+                  placeholder="Masukkan nama lengkap"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="customer-whatsapp">Nomor WhatsApp Aktif <span>*</span></label>
+                <input
+                  type="tel"
+                  id="customer-whatsapp"
+                  name="customer-whatsapp"
+                  placeholder="Contoh: 081234567890"
+                  autocomplete="tel"
+                  required
+                />
+                <small>Digunakan untuk informasi reservasi dan pengiriman tiket digital.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="customer-email">Alamat Email <span>*</span></label>
+                <input
+                  type="email"
+                  id="customer-email"
+                  name="customer-email"
+                  placeholder="nama@email.com"
+                  autocomplete="email"
+                  required
+                />
+                <small>Digunakan sebagai kontak tambahan dan untuk konfirmasi booking.</small>
+              </div>
+
+              <div class="form-group customer-note-group">
+                <label for="customer-note">Catatan Khusus <span>(Opsional)</span></label>
+                <textarea
+                  id="customer-note"
+                  name="customer-note"
+                  rows="4"
+                  placeholder="Tuliskan permintaan khusus jika ada..."
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="customer-props-note">
+              <strong>Informasi Properti Studio</strong>
+              <p>
+                Studio menyediakan berbagai properti umum yang dapat digunakan secara gratis.
+                Silakan mengambil properti yang tersedia di meja resepsionis.
+              </p>
+            </div>
+
+            <p class="status-message" id="customer-status" role="status"></p>
+            <div class="stage-actions">
+              <button class="outline-button" id="customer-back-to-package" type="button">
+                Kembali
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- LANGKAH 4: PEMBAYARAN -->
+        <section class="section booking-stage payment-stage" id="payment-stage" hidden>
+          <div class="payment-heading">
+            <p class="eyebrow">LANGKAH 4 / 4</p>
+            <h2>Pembayaran Digital & Konfirmasi</h2>
+            <p class="muted">Periksa kembali reservasi dan pilih metode pembayaran.</p>
+          </div>
+
+          <div class="payment-layout">
+            <!-- KOLOM KIRI -->
+            <div class="payment-left">
+              <section class="payment-card">
+                <p class="eyebrow">RESERVATION DETAILS</p>
+                <h3>Detail Reservasi</h3>
+                <div class="payment-detail-row">
+                  <span>Paket</span><strong id="payment-package">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Kategori</span><strong id="payment-category">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Tema</span><strong id="payment-theme">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Template</span><strong id="payment-template">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Tanggal</span><strong id="payment-date">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Jam</span><strong id="payment-time">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Studio</span><strong id="payment-room">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Nama pemesan</span><strong id="payment-customer">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>WhatsApp</span><strong id="payment-whatsapp">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Email</span><strong id="payment-email">-</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Add-on</span><strong id="payment-addons">Tidak ada</strong>
+                </div>
+              </section>
+
+              <section class="payment-card">
+                <p class="eyebrow">VOUCHER</p>
+                <h3>Gunakan Voucher</h3>
+                <div class="voucher-control">
+                  <input id="payment-voucher" type="text" placeholder="Masukkan kode voucher" />
+                  <button type="button" class="outline-button" id="apply-voucher">Gunakan</button>
+                </div>
+                <p class="payment-feedback" id="voucher-feedback" role="status"></p>
+              </section>
+
+              <section class="payment-card">
+                <p class="eyebrow">PAYMENT SUMMARY</p>
+                <h3>Rincian Biaya</h3>
+                <div class="payment-detail-row">
+                  <span>Harga paket</span><strong id="bill-package">Rp0</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Add-on & item</span><strong id="bill-addon">Rp0</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Voucher</span><strong id="bill-discount">-Rp0</strong>
+                </div>
+                <div class="payment-detail-row">
+                  <span>Biaya layanan</span><strong id="bill-fee">Rp0</strong>
+                </div>
+                <div class="payment-total-row">
+                  <span>Total pembayaran</span><strong id="bill-total">Rp0</strong>
+                </div>
+                <p class="muted">Rincian harga ini merupakan simulasi frontend.</p>
+              </section>
+
+              <button type="button" class="primary-button" id="check-payment">
+                Saya Sudah Bayar (Cek Otomatis)
+              </button>
+              <p class="payment-feedback" id="payment-check-status" role="status">
+                Status pembayaran: Menunggu pembayaran.
+              </p>
+              <button
+                type="button"
+                class="outline-button payment-back-button"
+                id="edit-reservation"
+              >
+                Ubah Jadwal/Rincian Pesanan
+              </button>
+            </div>
+
+            <!-- KOLOM KANAN -->
+            <div class="payment-right">
+              <section class="payment-card payment-method-card">
+                <p class="eyebrow">PAYMENT METHOD</p>
+                <h3>Pilih Metode Pembayaran</h3>
+
+                <label class="payment-method-option">
+                  <input type="radio" name="payment-method" value="QRIS" checked />
+                  <span
+                    ><strong>QRIS & Instant E-Wallet</strong
+                    ><small>QRIS, GoPay, OVO, ShopeePay, dan lainnya</small></span
+                  >
+                </label>
+                <label class="payment-method-option">
+                  <input type="radio" name="payment-method" value="Virtual Account" />
+                  <span
+                    ><strong>Virtual Account</strong
+                    ><small>BCA, Mandiri, BNI, BRI, dan Permata</small></span
+                  >
+                </label>
+                <label class="payment-method-option">
+                  <input type="radio" name="payment-method" value="Kartu" />
+                  <span
+                    ><strong>Kartu Kredit/Debit</strong
+                    ><small>Visa, Mastercard, dan JCB</small></span
+                  >
+                </label>
+              </section>
+
+              <section class="payment-card qr-payment-card">
+                <div class="payment-countdown">
+                  <span>Batas waktu pembayaran (simulasi)</span>
+                  <strong id="payment-countdown">15:00</strong>
+                </div>
+                <p class="eyebrow">SCAN TO PAY</p>
+                <h3>QR Pembayaran</h3>
+                <div class="qr-demo">
+                  <div class="qr-demo-pattern" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span> <span></span><span></span
+                    ><span></span><span></span> <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                  <strong>QR DEMO</strong>
+                  <small>Bukan kode pembayaran sungguhan</small>
+                </div>
+                <p class="muted qr-instruction">
+                  Area QR ini hanya tampilan simulasi. Pembayaran belum dapat dilakukan melalui
+                  halaman ini.
+                </p>
+
+                <div class="booking-code-box">
+                  <span>Kode Reservasi</span>
+                  <strong id="payment-booking-code">MBX-DEMO</strong>
+                </div>
+                <div class="payment-amount-box">
+                  <span>Total yang harus dibayar</span>
+                  <strong id="qr-total">Rp0</strong>
+                </div>
+                <div class="waiting-payment">
+                  <span class="waiting-dot"></span>
+                  <strong id="payment-status-label">Menunggu Pembayaran</strong>
+                </div>
+                <p class="muted">
+                  Status pembayaran akan diperbarui otomatis setelah integrasi penyedia pembayaran
+                  tersedia.
+                </p>
+              </section>
+
+              <section class="payment-card">
+                <p class="eyebrow">PAYMENT GUIDE</p>
+                <h3>Panduan Pembayaran</h3>
+                <ol class="payment-guide">
+                  <li>
+                    <strong>Pilih metode</strong
+                    ><span>Tentukan metode pembayaran yang tersedia.</span>
+                  </li>
+                  <li>
+                    <strong>Lakukan pembayaran</strong
+                    ><span>Ikuti instruksi dari penyedia pembayaran.</span>
+                  </li>
+                  <li>
+                    <strong>Periksa status</strong
+                    ><span>Konfirmasi pembayaran setelah integrasi aktif.</span>
+                  </li>
+                </ol>
+              </section>
+            </div>
+          </div>
+
+          <div class="payment-information-grid">
+            <div class="payment-info-card">
+              <strong>Keamanan Transaksi</strong>
+              <p>
+                Keamanan transaksi akan mengikuti standar penyedia pembayaran setelah integrasi
+                dilakukan.
+              </p>
+            </div>
+            <div class="payment-info-card">
+              <strong>Perubahan Jadwal</strong>
+              <p>
+                Hubungi layanan pelanggan untuk mendapatkan informasi kebijakan perubahan jadwal.
+              </p>
+            </div>
+            <div class="payment-info-card">
+              <strong>WhatsApp Concierge</strong>
+              <p>Tim Moodbox dapat membantu pertanyaan terkait reservasi.</p>
+            </div>
+            <div class="payment-info-card">
+              <strong>Fasilitas Sesi Foto</strong>
+              <p>
+                Akses Google Drive, pilihan warna background, wireless shutter remote, dan monitor
+                live preview.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="help-box">
           <div>
             <strong>Butuh Saran Mood atau Kombinasi Warna?</strong>
             <p class="muted">Pilih tema yang paling sesuai dengan gaya foto yang kamu inginkan.</p>
