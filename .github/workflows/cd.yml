@@ -1,10 +1,68 @@
-name: CD
+
+name: Moodbox Continuous Deployment
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
+concurrency:
+  group: moodbox-cd-main
+  cancel-in-progress: false
+
 jobs:
-  placeholder:
+  deploy-verification:
+    name: Verifikasi Backend Vercel
     runs-on: ubuntu-latest
+    timeout-minutes: 12
+
     steps:
-      - run: echo "CD belum dikonfigurasi (Sprint berikutnya)"
+      - name: Tunggu deployment Vercel dan database sehat
+        env:
+          BACKEND_URL: https://moodbox-server.vercel.app
+        run: |
+          EXPECTED="${GITHUB_SHA::7}"
+
+          echo "Menunggu deployment commit $EXPECTED"
+
+          for i in $(seq 1 40); do
+            BODY=$(curl -fsS --max-time 30 \
+              "$BACKEND_URL/api/v1/health/db" || true)
+
+            echo "Percobaan $i: $BODY"
+
+            if echo "$BODY" | grep -q '"status":"ok"' &&
+               echo "$BODY" | grep -q '"db":"ok"' &&
+               echo "$BODY" | grep -q "\"version\":\"$EXPECTED\""; then
+
+              echo "Deployment terverifikasi."
+              echo "Backend sehat, database sehat, dan commit sesuai."
+              exit 0
+            fi
+
+            sleep 15
+          done
+
+          echo "Deployment belum terverifikasi."
+          exit 1
+
+  verify-frontend:
+    name: Verifikasi Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dan uji frontend
+        run: |
+          cd client
+          npm ci
+          npm run build --if-present
+          npm test --if-present
