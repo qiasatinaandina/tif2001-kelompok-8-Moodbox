@@ -386,6 +386,502 @@ ${totalRows} data`;
     currentPage = 1;
     loadPackages();
   });
+  // ===== RESERVASI WALK-IN =====
+  const walkInDialog = $("walkInDialog");
+  const walkInForm = $("walkInForm");
+
+  function getLocalDateValue(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  function setWalkInDateRange() {
+    const today = new Date();
+    const maximum = new Date(today);
+    maximum.setDate(maximum.getDate() + 30);
+
+    $("walkInDate").min = getLocalDateValue(today);
+    $("walkInDate").max = getLocalDateValue(maximum);
+    $("walkInDate").value = getLocalDateValue(today);
+  }
+
+  async function loadWalkInOptions() {
+    const packageSelect = $("walkInPackage");
+    const roomSelect = $("walkInRoom");
+
+    packageSelect.innerHTML = '<option value="">Memuat paket...</option>';
+    roomSelect.innerHTML = '<option value="">Memuat ruangan...</option>';
+
+    const [roomResult, firstPackageResult] = await Promise.all([
+      apiRequest("/rooms"),
+      apiRequest("/packages?page=1&limit=50"),
+    ]);
+
+    const allPackages = [...(firstPackageResult.data || [])];
+    const totalPages = Number(firstPackageResult.meta?.totalPages) || 1;
+
+    for (let page = 2; page <= totalPages; page += 1) {
+      const result = await apiRequest(`/packages?page=${page}&limit=50`);
+      allPackages.push(...(result.data || []));
+    }
+
+    packageSelect.innerHTML =
+      '<option value="">Pilih paket</option>' +
+      allPackages
+        .filter((item) => item.is_active)
+        .map(
+          (item) =>
+            `<option value="${Number(item.id)}">${escapeHTML(item.name)} — ${rupiah(item.price)}</option>`
+        )
+        .join("");
+
+    roomSelect.innerHTML =
+      '<option value="">Pilih ruangan</option>' +
+      (roomResult.data || [])
+        .map((room) => `<option value="${Number(room.id)}">${escapeHTML(room.name)}</option>`)
+        .join("");
+
+    if (!allPackages.length) {
+      packageSelect.innerHTML = '<option value="">Belum ada paket aktif</option>';
+    }
+
+    if (!(roomResult.data || []).length) {
+      roomSelect.innerHTML = '<option value="">Belum ada ruangan aktif</option>';
+    }
+  }
+
+  async function refreshWalkInSlots() {
+    const roomId = $("walkInRoom").value;
+    const date = $("walkInDate").value;
+    const timeSelect = $("walkInTime");
+
+    timeSelect.innerHTML = '<option value="">Memuat jadwal...</option>';
+
+    if (!roomId || !date) {
+      timeSelect.innerHTML = '<option value="">Pilih tanggal dan ruangan</option>';
+      return;
+    }
+
+    try {
+      const result = await apiRequest(
+        `/rooms/${encodeURIComponent(roomId)}/slots?date=${encodeURIComponent(date)}`
+      );
+
+      const slots = result.data?.slots || [];
+
+      timeSelect.innerHTML =
+        '<option value="">Pilih jam reservasi</option>' +
+        slots
+          .map((slot) => {
+            const booked = slot.status === "booked";
+            const past = slot.status === "past";
+            const label = booked
+              ? `${slot.time} — Sudah dipesan`
+              : past
+                ? `${slot.time} — Waktu lewat (Walk-In)`
+                : `${slot.time} — Tersedia`;
+
+            return `<option value="${escapeHTML(slot.time)}" ${booked ? "disabled" : ""}>${escapeHTML(label)}</option>`;
+          })
+          .join("");
+    } catch (error) {
+      timeSelect.innerHTML = '<option value="">Gagal memuat jadwal</option>';
+      $("walkInFormError").textContent = error.message;
+    }
+  }
+
+  async function openWalkInDialog() {
+    let currentUser;
+
+    try {
+      currentUser = JSON.parse(localStorage.getItem("moodboxUser") || "null");
+    } catch {
+      currentUser = null;
+    }
+
+    if (currentUser?.role !== "admin") {
+      showToast("Reservasi Walk-In hanya tersedia untuk akun admin.");
+      return;
+    }
+
+    walkInForm.reset();
+    $("walkInFormError").textContent = "";
+    $("saveWalkInBtn").disabled = false;
+    $("saveWalkInBtn").textContent = "Simpan Reservasi";
+    setWalkInDateRange();
+
+    try {
+      await loadWalkInOptions();
+      walkInDialog.showModal();
+    } catch (error) {
+      showToast(`Gagal memuat pilihan reservasi: ${error.message}`);
+    }
+  }
+
+  $("walkInBtn").addEventListener("click", openWalkInDialog);
+  $("closeWalkInBtn").addEventListener("click", () => walkInDialog.close());
+  $("cancelWalkInBtn").addEventListener("click", () => walkInDialog.close());
+
+  $("walkInRoom").addEventListener("change", refreshWalkInSlots);
+  $("walkInDate").addEventListener("change", refreshWalkInSlots);
+
+  walkInForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const saveButton = $("saveWalkInBtn");
+    const errorLabel = $("walkInFormError");
+
+    errorLabel.textContent = "";
+
+    const payload = {
+      customer_name: $("walkInCustomerName").value.trim(),
+      customer_phone: $("walkInCustomerPhone").value.trim(),
+      customer_email: $("walkInCustomerEmail").value.trim(),
+      package_id: Number($("walkInPackage").value),
+      room_id: Number($("walkInRoom").value),
+      date: $("walkInDate").value,
+      time: $("walkInTime").value,
+      notes: $("walkInNotes").value.trim(),
+      source: "walkin",
+    };
+
+    if (
+      !payload.customer_name ||
+      !payload.customer_phone ||
+      !payload.package_id ||
+      !payload.room_id ||
+      !payload.date ||
+      !payload.time
+    ) {
+      errorLabel.textContent = "Lengkapi semua kolom wajib terlebih dahulu.";
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Menyimpan...";
+
+    try {
+      const result = await apiRequest("/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const booking = result.data || {};
+      walkInDialog.close();
+
+      showToast(`Walk-In berhasil disimpan. Kode booking: ${booking.code || "tersimpan"}`);
+    } catch (error) {
+      errorLabel.textContent = error.message;
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Simpan Reservasi";
+    }
+  });
+
+  walkInDialog.addEventListener("click", (event) => {
+    if (event.target === walkInDialog) walkInDialog.close();
+  });
+  // ===== SIMULASI BLOKIR SLOT FRONTEND =====
+  const blockSlotDialog = $("blockSlotDialog");
+  const blockSlotForm = $("blockSlotForm");
+  const BLOCK_SLOT_STORAGE_KEY = "moodboxBlockedSlotsDemo";
+
+  function getBlockedSlots() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(BLOCK_SLOT_STORAGE_KEY) || "[]");
+      return Array.isArray(stored) ? stored : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveBlockedSlots(items) {
+    localStorage.setItem(BLOCK_SLOT_STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function renderBlockedSlots() {
+    const items = getBlockedSlots();
+    $("blockSlotCount").textContent = `${items.length} slot`;
+    const list = $("blockSlotList");
+
+    if (!items.length) {
+      list.innerHTML = '<p class="block-slot-empty">Belum ada slot yang diblokir.</p>';
+      return;
+    }
+
+    list.innerHTML = items
+      .slice()
+      .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+      .map(
+        (item) => `
+        <article class="block-slot-item">
+          <div class="block-slot-item-info">
+            <strong>${escapeHTML(item.roomName)}</strong>
+            <span>${escapeHTML(item.date)} · ${escapeHTML(item.time)}</span>
+            <small>${escapeHTML(item.reason)}</small>
+          </div>
+          <button class="block-slot-remove" type="button"
+            data-block-id="${escapeHTML(item.id)}">Batalkan</button>
+        </article>
+      `
+      )
+      .join("");
+  }
+
+  async function loadBlockRooms() {
+    const select = $("blockRoom");
+    select.innerHTML = '<option value="">Memuat ruangan...</option>';
+
+    try {
+      const result = await apiRequest("/rooms");
+      const rooms = result.data || [];
+
+      select.innerHTML = '<option value="">Pilih ruangan</option>';
+      rooms.forEach((room) => {
+        const option = document.createElement("option");
+        option.value = room.id;
+        option.textContent = room.name;
+        select.appendChild(option);
+      });
+
+      if (!rooms.length) {
+        select.innerHTML = '<option value="">Tidak ada ruangan aktif</option>';
+      }
+    } catch (error) {
+      select.innerHTML = '<option value="">Gagal memuat ruangan</option>';
+      $("blockSlotError").textContent = error.message || "Gagal memuat daftar ruangan.";
+    }
+  }
+
+  async function loadBlockTimes() {
+    const roomId = $("blockRoom").value;
+    const date = $("blockDate").value;
+    const select = $("blockTime");
+
+    select.innerHTML = '<option value="">Memuat jam...</option>';
+
+    if (!roomId || !date) {
+      select.innerHTML = '<option value="">Pilih ruangan dan tanggal</option>';
+      return;
+    }
+
+    try {
+      const result = await apiRequest(
+        `/rooms/${encodeURIComponent(roomId)}/slots?date=${encodeURIComponent(date)}`
+      );
+      const slots = result.data?.slots || [];
+      const blocked = getBlockedSlots();
+
+      select.innerHTML = '<option value="">Pilih jam</option>';
+
+      slots.forEach((slot) => {
+        const isBooked = slot.status === "booked";
+        const isPast = slot.status === "past";
+        const isBlocked = blocked.some(
+          (item) =>
+            String(item.roomId) === String(roomId) && item.date === date && item.time === slot.time
+        );
+
+        const option = document.createElement("option");
+        option.value = slot.time;
+        option.disabled = isBooked || isPast || isBlocked;
+
+        let label = slot.time;
+        if (isBooked) label += " — Sudah dipesan";
+        else if (isPast) label += " — Waktu lewat";
+        else if (isBlocked) label += " — Diblokir (simulasi)";
+
+        option.textContent = label;
+        select.appendChild(option);
+      });
+
+      if (!slots.length) {
+        select.innerHTML = '<option value="">Tidak ada slot tersedia</option>';
+      }
+    } catch (error) {
+      select.innerHTML = '<option value="">Gagal memuat jam</option>';
+      $("blockSlotError").textContent = error.message || "Gagal memuat ketersediaan slot.";
+    }
+  }
+
+  async function openBlockSlotDialog() {
+    blockSlotForm.reset();
+    $("blockSlotError").textContent = "";
+
+    const dateInput = $("blockDate");
+    const today = new Date();
+    const maxDate = new Date(today);
+    maxDate.setDate(maxDate.getDate() + 30);
+
+    const toLocalDate = (date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    };
+
+    dateInput.min = toLocalDate(today);
+    dateInput.max = toLocalDate(maxDate);
+    dateInput.value = toLocalDate(today);
+
+    renderBlockedSlots();
+    blockSlotDialog.showModal();
+    await loadBlockRooms();
+  }
+
+  $("blockSlotBtn").addEventListener("click", openBlockSlotDialog);
+  $("closeBlockSlotBtn").addEventListener("click", () => blockSlotDialog.close());
+  $("cancelBlockSlotBtn").addEventListener("click", () => blockSlotDialog.close());
+
+  $("blockRoom").addEventListener("change", loadBlockTimes);
+  $("blockDate").addEventListener("change", loadBlockTimes);
+
+  blockSlotForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const roomId = $("blockRoom").value;
+    const roomName = $("blockRoom").selectedOptions[0]?.textContent || "";
+    const date = $("blockDate").value;
+    const time = $("blockTime").value;
+    const reason = $("blockReason").value.trim();
+    const errorLabel = $("blockSlotError");
+
+    errorLabel.textContent = "";
+
+    if (!roomId || !date || !time || !reason) {
+      errorLabel.textContent = "Lengkapi ruangan, tanggal, jam, dan alasan blokir.";
+      return;
+    }
+
+    const items = getBlockedSlots();
+    const duplicate = items.some(
+      (item) => String(item.roomId) === String(roomId) && item.date === date && item.time === time
+    );
+
+    if (duplicate) {
+      errorLabel.textContent = "Slot tersebut sudah diblokir.";
+      return;
+    }
+
+    items.push({
+      id: `block-${Date.now()}`,
+      roomId,
+      roomName,
+      date,
+      time,
+      reason,
+      createdAt: new Date().toISOString(),
+    });
+
+    saveBlockedSlots(items);
+    renderBlockedSlots();
+    blockSlotForm.reset();
+
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    $("blockDate").value = `${year}-${month}-${day}`;
+
+    $("blockTime").innerHTML = '<option value="">Pilih ruangan dan tanggal</option>';
+    showToast("Slot berhasil ditambahkan ke simulasi blokir.");
+    loadBlockTimes();
+  });
+
+  $("blockSlotList").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-block-id]");
+    if (!button) return;
+
+    const id = button.dataset.blockId;
+    const remaining = getBlockedSlots().filter((item) => item.id !== id);
+    saveBlockedSlots(remaining);
+    renderBlockedSlots();
+    loadBlockTimes();
+    showToast("Blokir simulasi berhasil dibatalkan.");
+  });
+
+  blockSlotDialog.addEventListener("click", (event) => {
+    if (event.target === blockSlotDialog) blockSlotDialog.close();
+  });
+  async function exportBookings() {
+    const button = $("exportBtn");
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Menyiapkan...";
+
+    try {
+      const firstResult = await apiRequest("/bookings?page=1&limit=50");
+      const bookings = [...(firstResult.data || [])];
+      const totalPages = Number(firstResult.meta?.totalPages) || 1;
+
+      for (let page = 2; page <= totalPages; page += 1) {
+        const result = await apiRequest(`/bookings?page=${page}&limit=50`);
+        bookings.push(...(result.data || []));
+      }
+
+      if (!bookings.length) {
+        showToast("Belum ada data booking untuk diekspor.");
+        return;
+      }
+
+      const columns = [
+        ["Kode Booking", "code"],
+        ["Nama Pelanggan", "customer_name"],
+        ["Telepon", "customer_phone"],
+        ["Email", "customer_email"],
+        ["Paket", "package_name"],
+        ["Ruangan", "room_name"],
+        ["Mulai", "start_at"],
+        ["Selesai", "end_at"],
+        ["Total", "total"],
+        ["Status", "status"],
+        ["Sumber", "source"],
+      ];
+
+      const csvCell = (value) => {
+        let text = String(value ?? "");
+
+        if (/^[=+\-@\t\r]/.test(text)) {
+          text = "'" + text;
+        }
+
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+
+      const csv = [
+        columns.map(([label]) => csvCell(label)).join(","),
+        ...bookings.map((booking) => columns.map(([, key]) => csvCell(booking[key])).join(",")),
+      ].join("\r\n");
+
+      const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;",
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const date = new Date().toISOString().slice(0, 10);
+
+      link.href = url;
+      link.download = `moodbox-bookings-${date}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
+      showToast(`${bookings.length} data booking berhasil diekspor.`);
+    } catch (error) {
+      showToast(`Export gagal: ${error.message}`);
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  }
+
+  $("exportBtn").addEventListener("click", exportBookings);
   $("addPackageBtn").addEventListener("click", () => openForm());
   $("closeDialogBtn").addEventListener("click", () => dialog.close());
   $("cancelDialogBtn").addEventListener("click", () => dialog.close());
