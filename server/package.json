@@ -1,8 +1,8 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Moodbox Backend API",
+  "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
@@ -19,6 +19,11 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "overrides": {
+    "@sentry/bundler-plugins": {
+      "glob": "^15.0.14"
+    }
+  },
   "dependencies": {
     "@sentry/node": "^11.22.0",
     "@supabase/supabase-js": "^2.119.2",
